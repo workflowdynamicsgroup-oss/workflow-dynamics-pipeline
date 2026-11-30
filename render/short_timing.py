@@ -24,6 +24,14 @@ for i, p in enumerate(paras):
     for w in p.split():
         n = norm(w)
         if n: stoks.append(n); owner.append(i)
+# the voice spells the product name "Sistem dot I O"; Whisper writes "system" and ".io"
+i, st2, ow2 = 0, [], []
+while i < len(stoks):
+    if stoks[i:i + 4] == ["sistem", "dot", "i", "o"]:
+        st2 += ["system", "io"]; ow2 += [owner[i], owner[i]]; i += 4
+    else:
+        st2.append(stoks[i]); ow2.append(owner[i]); i += 1
+stoks, owner = st2, ow2
 sm = difflib.SequenceMatcher(None, stoks, [t[0] for t in ctok], autojunk=False)
 first = {}
 for a, b, n in sm.get_matching_blocks():

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Pod wrapper: render the long-form video with Remotion on a CPU pod.
-# Env: RUN_NAME (required), PKG_PREFIX (R2 folder holding props-16x9.json, narration.wav, avatar-block1..3.webm, manifest.json; required),
+# Env: RUN_NAME (required), PKG_PREFIX (R2 folder holding the props file, narration.wav, every avatar-block*.webm, manifest.json; required),
+#   PROPS_FILE (default props-16x9.json; props-9x16.json for a Short, with COMP=Short9x16),
 #   FRAMES (optional, for example 0-499 for a 20 s test at 25 fps; empty = full video), COMP (default Long16x9),
 #   WATCHDOG (default 2400 s), HOLD (default 60 s), secrets RUN_POD_API_KEY, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_ENDPOINT.
 # Local simulation: SIM_SRC=<dir mirroring R2 keys> SIM=1 skips the self-delete, the boto3 install and the browser download check.
@@ -51,7 +52,7 @@ log "NODE_OK $(node -v) npm $NPMV"
 if [ "$SIM" = 1 ]; then
   SIM_SRC="${SIM_SRC:?}" python3 render/fetch_package.py "$SIM_SRC/$PKG_PREFIX/manifest.json" "$PKG" 2>&1 | tee -a "$LOG"
   FR=${PIPESTATUS[0]}
-  for f in props-16x9.json narration.wav; do cp "$SIM_SRC/$PKG_PREFIX/$f" "$PKG/$f"; done
+  for f in "${PROPS_FILE:-props-16x9.json}" narration.wav; do cp "$SIM_SRC/$PKG_PREFIX/$f" "$PKG/$f"; done
   mkdir -p "$PKG/avatar" "$PKG/narration"; cp "$SIM_SRC/$PKG_PREFIX"/avatar-block*.webm "$PKG/avatar/" 2>/dev/null; mv "$PKG/narration.wav" "$PKG/narration/narration.wav"
 else
   python3 - <<PY 2>&1 | tee -a "$LOG"
@@ -59,10 +60,11 @@ import boto3, os
 s3 = boto3.client("s3", endpoint_url=os.environ["R2_ENDPOINT"], aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"], aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"], region_name="auto")
 p = os.environ["PKG_PREFIX"].rstrip("/")
 os.makedirs("/root/pkg/avatar", exist_ok=True); os.makedirs("/root/pkg/narration", exist_ok=True)
-for key, dest in ((p + "/props-16x9.json", "/root/pkg/props-16x9.json"), (p + "/manifest.json", "/root/pkg/manifest.json"),
-                  (p + "/narration.wav", "/root/pkg/narration/narration.wav"),
-                  (p + "/avatar-block1.webm", "/root/pkg/avatar/avatar-block1.webm"), (p + "/avatar-block2.webm", "/root/pkg/avatar/avatar-block2.webm"),
-                  (p + "/avatar-block3.webm", "/root/pkg/avatar/avatar-block3.webm")):
+pf = os.environ.get("PROPS_FILE", "props-16x9.json")
+want = [(p + "/" + pf, "/root/pkg/" + pf), (p + "/manifest.json", "/root/pkg/manifest.json"), (p + "/narration.wav", "/root/pkg/narration/narration.wav")]
+for o in s3.list_objects_v2(Bucket="workflowdynamic", Prefix=p + "/avatar-block").get("Contents", []):
+    if o["Key"].endswith(".webm"): want.append((o["Key"], "/root/pkg/avatar/" + o["Key"].rsplit("/", 1)[1]))
+for key, dest in want:
     s3.download_file("workflowdynamic", key, dest); print("PKG_FILE_OK", key, os.path.getsize(dest))
 PY
   FR=${PIPESTATUS[0]}
@@ -106,7 +108,7 @@ log "SETUP_DONE seconds=$(( $(date +%s) - t1 ))"
 # --- render
 t2=$(date +%s)
 FARGS=(); [ -n "${FRAMES:-}" ] && FARGS=(--frames="$FRAMES")
-npx remotion render src/index.ts "${COMP:-Long16x9}" "$OUT/video.mp4" --props="$PKG/props-16x9.json" --public-dir="$PKG" --concurrency="$(nproc)" "${FARGS[@]}" 2>&1 | tr '\r' '\n' | awk 'NR%40==0 || /rror/' | tail -n 60 | tee -a "$LOG"
+npx remotion render src/index.ts "${COMP:-Long16x9}" "$OUT/video.mp4" --props="$PKG/${PROPS_FILE:-props-16x9.json}" --public-dir="$PKG" --concurrency="$(nproc)" "${FARGS[@]}" 2>&1 | tr '\r' '\n' | awk 'NR%40==0 || /rror/' | tail -n 60 | tee -a "$LOG"
 RC=${PIPESTATUS[0]}
 cd ..
 echo "STAGE render rc=$RC seconds=$(( $(date +%s) - t2 ))" | tee -a "$LOG"

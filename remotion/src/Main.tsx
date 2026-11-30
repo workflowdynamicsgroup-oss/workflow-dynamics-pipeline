@@ -40,7 +40,7 @@ const Shot: React.FC<{shot: ShotProps; format: string}> = ({shot, format}) => {
     case 'broll':
       return (
         <AbsoluteFill>
-          <OffthreadVideo src={staticFile(shot.src)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+          <OffthreadVideo src={staticFile(shot.src)} muted playbackRate={shot.rate ?? 1} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
         </AbsoluteFill>
       );
     case 'still':
@@ -53,6 +53,14 @@ const Shot: React.FC<{shot: ShotProps; format: string}> = ({shot, format}) => {
       );
     case 'screen':
     case 'clip':
+      if (/\.(png|jpe?g)$/i.test(shot.src)) {
+        // a real page capture is a picture: show it whole on a dark backdrop
+        return (
+          <AbsoluteFill style={{backgroundColor: '#0B1F3A'}}>
+            <Img src={staticFile(shot.src)} style={{width: '100%', height: '100%', objectFit: 'contain'}} />
+          </AbsoluteFill>
+        );
+      }
       return (
         <AbsoluteFill>
           <OffthreadVideo src={staticFile(shot.src)} muted style={{width: '100%', height: '100%', objectFit: 'contain'}} />

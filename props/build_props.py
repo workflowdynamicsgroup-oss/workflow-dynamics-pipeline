@@ -83,6 +83,7 @@ def props(fmt):
             cmp_ = compare.get((s["stat"]["value"].strip(), s["stat"]["label"].strip()))
             if cmp_:
                 item["stat"]["compare"] = cmp_
+        if s.get("rate"): item["rate"] = s["rate"]  # clip slightly shorter than its window: play slower (build_short_pkg.py)
         ov = overlays.get(s["id"])
         if ov:
             if ov.get("overlay"): item["overlay"] = ov["overlay"]
