@@ -3,7 +3,7 @@ Inputs: shots.json (from parse_script.py), captions.json (from make_captions.py)
 the package folder with clips/ and stills/, and the narration duration.
 Usage: python3 props/build_props.py PACKAGE_DIR SHOTS_JSON CAPTIONS_JSON NARRATION_SEC
            [--source SOURCE_JSON] [--timing TIMING_JSON] [--blocks BLOCKS_JSON]
-           [--narration REL_PATH]
+           [--narration REL_PATH] [--overlays OVERLAYS_JSON]
 Writes PACKAGE_DIR/props-16x9.json and PACKAGE_DIR/props-9x16.json.
 
 --source   adds comparison rows (R-COMPARE) to STAT shots, matched on the card's value and label.
@@ -11,6 +11,7 @@ Writes PACKAGE_DIR/props-16x9.json and PACKAGE_DIR/props-9x16.json.
            segments. A scene missing from a block (a spoken number) leaves a gap, so each run of
            consecutive block scenes is one segment, with the offset into the block's avatar file.
 --narration  path of the narration track inside the package folder, for the Remotion Audio layer.
+--overlays   overlays.json from split_teasers.py: per shot on-screen text lines and the older-layout tag (Shorts).
 """
 import json, os, sys
 
@@ -30,6 +31,7 @@ shots = json.load(open(shots_p, encoding="utf-8"))
 caps = json.load(open(caps_p, encoding="utf-8"))
 DISCLOSURE = "Some links here are affiliate links. I may earn a commission."
 
+overlays = json.load(open(opts["overlays"], encoding="utf-8")) if "overlays" in opts else {}
 compare = {}
 if "source" in opts:
     src_doc = json.load(open(opts["source"], encoding="utf-8"))
@@ -81,6 +83,10 @@ def props(fmt):
             cmp_ = compare.get((s["stat"]["value"].strip(), s["stat"]["label"].strip()))
             if cmp_:
                 item["stat"]["compare"] = cmp_
+        ov = overlays.get(s["id"])
+        if ov:
+            if ov.get("overlay"): item["overlay"] = ov["overlay"]
+            if ov.get("tag"): item["tag"] = ov["tag"]
         sh.append(item)
     out = {
         "format": fmt, "fps": FPS, "durationSec": dur, "shots": sh,

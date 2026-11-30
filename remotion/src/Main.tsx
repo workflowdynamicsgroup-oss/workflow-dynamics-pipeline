@@ -82,6 +82,7 @@ export const Main: React.FC<VideoProps> = (p) => {
         return (
           <Sequence key={s.id} from={from} durationInFrames={Math.max(1, to - from)}>
             <Shot shot={s} format={p.format} />
+            <ShotText shot={s} vertical={vertical} />
           </Sequence>
         );
       })}
@@ -121,6 +122,70 @@ export const Main: React.FC<VideoProps> = (p) => {
         {p.cornerTag}
       </div>
     </AbsoluteFill>
+  );
+};
+
+// Per-shot on-screen text and the older-layout tag. The 9:16 position sits in the clear band
+// (y 900 to 1250), below the avatar corner and the caption band, inside the 65 px side margins.
+const ShotText: React.FC<{shot: ShotProps; vertical: boolean}> = ({shot, vertical}) => {
+  const frame = useCurrentFrame();
+  const pop = interpolate(frame, [0, 6], [0.8, 1], {extrapolateRight: 'clamp'});
+  const lines = shot.overlay ?? [];
+  if (!lines.length && !shot.tag) return null;
+  return (
+    <>
+      {lines.length > 0 ? (
+        <div
+          style={{
+            position: 'absolute',
+            left: vertical ? 65 : 120,
+            right: vertical ? 130 : 120,
+            top: vertical ? 930 : 120,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 12,
+            transform: `scale(${pop})`,
+            fontFamily: 'Arial, sans-serif',
+            fontWeight: 800,
+            textAlign: 'center',
+          }}
+        >
+          {lines.map((l, i) => (
+            <span
+              key={i}
+              style={{
+                color: '#fff',
+                background: 'rgba(11,31,58,0.82)',
+                padding: '8px 22px',
+                borderRadius: 10,
+                fontSize: vertical ? 54 : 56,
+                lineHeight: 1.15,
+              }}
+            >
+              {l}
+            </span>
+          ))}
+        </div>
+      ) : null}
+      {shot.tag ? (
+        <div
+          style={{
+            position: 'absolute',
+            left: vertical ? 65 : 40,
+            top: vertical ? 1180 : 40,
+            color: '#fff',
+            background: 'rgba(11,31,58,0.85)',
+            padding: '4px 14px',
+            borderRadius: 6,
+            fontFamily: 'Arial, sans-serif',
+            fontSize: vertical ? 28 : 24,
+          }}
+        >
+          {shot.tag}
+        </div>
+      ) : null}
+    </>
   );
 };
 
