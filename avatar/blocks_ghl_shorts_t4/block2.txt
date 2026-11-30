@@ -1,0 +1,1 @@
+It runs your numbers for both tools, so you see a real monthly cost before you commit.
