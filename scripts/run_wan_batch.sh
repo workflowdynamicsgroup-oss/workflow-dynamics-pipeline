@@ -5,11 +5,13 @@
 # Env: RUN_NAME (required), PROMPTS (TSV: id<TAB>shot<TAB>seconds<TAB>prompt; default wan/prompts_ghl_vs_systeme.tsv),
 #      FRAMES (default 121 = 5 s at 24 fps, must be 4n+1), WATCHDOG (default 9600 s), PER_CLIP_MAX (default 1800 s), HOLD (default 240 s),
 #      DRY_RUN=1 (local test only: stub generator, no setup, no copy, no pod calls), pod secrets RUN_POD_API_KEY, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_ENDPOINT.
+# SIZE (default 1280*704; use 704*1280 for 9:16 Shorts).
 # Settings follow wan/run_wan.sh: 1280*704, 50 steps, offload_model True, no flash-attn (patched pod-local copy in /root/wan2.2).
 set -uo pipefail
 cd "$(dirname "$0")/.."
 : "${RUN_NAME:?set RUN_NAME}"
 DRY_RUN="${DRY_RUN:-0}"
+SIZE="${SIZE:-1280*704}"; SW="${SIZE%%\**}"; SH="${SIZE##*\*}"
 FRAMES="${FRAMES:-121}"; PER_CLIP_MAX="${PER_CLIP_MAX:-1800}"
 PROMPTS="${PROMPTS:-wan/prompts_ghl_vs_systeme.tsv}"
 LOG_DIR="${LOG_DIR:-/workspace-global/logs/$RUN_NAME}"; mkdir -p "$LOG_DIR"; export LOG_DIR
@@ -41,17 +43,17 @@ die() { log "FAIL $*"; echo "STAGE wanbatch rc=1 seconds=0" | tee -a "$LOG"; fin
 [ $(( (FRAMES - 1) % 4 )) -eq 0 ] || die "FRAMES $FRAMES is not 4n+1"
 [ -s "$PROMPTS" ] || die "prompts file $PROMPTS missing or empty"
 n_prompts=$(grep -c . "$PROMPTS"); log "PROMPTS $PROMPTS n=$n_prompts"
-verify() {  # exact frame count, 1280x704, 24 fps
+verify() {  # exact frame count, SIZE (default 1280x704), 24 fps
   local f=$1 w h r n
   [ -s "$f" ] || return 1
   IFS=, read -r w h r n < <(ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=width,height,r_frame_rate,nb_read_frames -of csv=p=0 "$f" 2>/dev/null </dev/null)
-  [ "${w:-0}" = 1280 ] && [ "${h:-0}" = 704 ] && [ "${r:-}" = "24/1" ] && [ "${n:-0}" = "$FRAMES" ]
+  [ "${w:-0}" = "$SW" ] && [ "${h:-0}" = "$SH" ] && [ "${r:-}" = "24/1" ] && [ "${n:-0}" = "$FRAMES" ]
 }
 gen() {  # $1 prompt, $2 output file
-  if [ "$DRY_RUN" = 1 ]; then ffmpeg -nostdin -v error -y -f lavfi -i "testsrc=size=1280x704:rate=24" -frames:v "$FRAMES" -pix_fmt yuv420p "$2"; return; fi
+  if [ "$DRY_RUN" = 1 ]; then ffmpeg -nostdin -v error -y -f lavfi -i "testsrc=size=${SW}x${SH}:rate=24" -frames:v "$FRAMES" -pix_fmt yuv420p "$2"; return; fi
   ( cd /root/wan2.2 || exit 97
     PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True timeout "$PER_CLIP_MAX" "${WAN_PY:-/root/venv_wan/bin/python}" -u generate.py \
-      --task ti2v-5B --size 1280*704 --ckpt_dir "$MODEL_DST" --frame_num "$FRAMES" --sample_steps 50 --offload_model True \
+      --task ti2v-5B --size "$SIZE" --ckpt_dir "$MODEL_DST" --frame_num "$FRAMES" --sample_steps 50 --offload_model True \
       --prompt "$1" --save_file "$2" </dev/null 2>&1 | tr '\r' '\n' | { grep -v -i "it/s\]\|s/it\]" || true; } >> "$LOG"
     exit "${PIPESTATUS[0]}" )  # the generator's own exit code, not grep's
 }
