@@ -11,6 +11,8 @@ Writes PACKAGE_DIR/props-16x9.json and PACKAGE_DIR/props-9x16.json.
            segments. A scene missing from a block (a spoken number) leaves a gap, so each run of
            consecutive block scenes is one segment, with the offset into the block's avatar file.
 --narration  path of the narration track inside the package folder, for the Remotion Audio layer.
+--shorts-clean  (flag, no value written as --shorts-clean 1) keeps on-screen text only on real product captures; the captions already say the rest.
+--grade      (flag, --grade 1) adds the light blue grade over video clips.
 --overlays   overlays.json from split_teasers.py: per shot on-screen text lines and the older-layout tag (Shorts).
 """
 import json, os, sys
@@ -86,7 +88,7 @@ def props(fmt):
         if s.get("rate"): item["rate"] = s["rate"]  # clip slightly shorter than its window: play slower (build_short_pkg.py)
         ov = overlays.get(s["id"])
         if ov:
-            if ov.get("overlay"): item["overlay"] = ov["overlay"]
+            if ov.get("overlay") and not (fmt == "9x16" and "shorts-clean" in opts and s["kind"] != "screen"): item["overlay"] = ov["overlay"]
             if ov.get("tag"): item["tag"] = ov["tag"]
         sh.append(item)
     out = {
@@ -94,6 +96,7 @@ def props(fmt):
         "captions": caps, "disclosure": DISCLOSURE,
         "disclosureWindowsSec": [[0, 5], [max(0, dur - 5), dur]],
         "cornerTag": "Affiliate links",
+        "grade": "grade" in opts,
         "avatarBlocks": avatar_segments(fmt),
     }
     if "narration" in opts:

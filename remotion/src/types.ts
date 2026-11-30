@@ -43,6 +43,7 @@ export type VideoProps = {
   disclosure: string;
   disclosureWindowsSec: [number, number][];
   cornerTag: string;
+  grade?: boolean; // light blue grade over video clips (Shorts)
   narrationSrc?: string;
   avatarBlocks?: AvatarBlock[];
 };
