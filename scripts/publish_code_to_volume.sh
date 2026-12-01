@@ -10,4 +10,3 @@ clone_pin() { # repo url, commit, target dir on volume
 }
 mkdir -p /workspace-global/code
 clone_pin https://github.com/antgroup/ditto-talkinghead c3e47eee2e626500017a0556b470d6d4182f85e8 /workspace-global/code/ditto-talkinghead@c3e47ee
-clone_pin https://github.com/Wan-Video/Wan2.2 1ea34ff48f87168174e12956e200b1d908b1c5ff /workspace-global/code/wan2.2@1ea34ff

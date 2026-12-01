@@ -111,7 +111,7 @@ def flag_lines(src, cfg):
         lines.append(f"[{f['tag']}] {f['item']}")
     unset = []
     if not cfg["wan"].get("confirmed"):
-        unset.append("Wan 2.2 output size and fps unconfirmed on a test clip (assumed 1280x704 at 24fps, conformed to 25fps)")
+        unset.append("Generated-clip output size and fps unconfirmed on a test clip (assumed 1280x704 at 24fps, conformed to 25fps)")
     if not cfg["defaults"].get("wpm_measured") and not src["video"].get("wpm"):
         unset.append(f"Words per minute is the assumed {cfg['defaults']['wpm']}, not measured (Chatterbox measured about {cfg['defaults'].get('wpm_chatterbox', 182)} on 2026-11-18)")
     for p, entry in cfg.get("pronunciations", {}).items():
@@ -131,7 +131,7 @@ def shot_label(src, sh):
     if tag == "B-ROLL":
         return raw.get("text", "")
     if tag == "GEN-VIDEO":
-        return f"Wan clip, role {raw.get('role')}, prompt {raw.get('prompt_id')}"
+        return f"LTX clip, role {raw.get('role')}, prompt {raw.get('prompt_id')}"
     if tag == "GEN-STILL":
         return f"FLUX still, prompt {raw.get('prompt_id')}"
     if tag == "STAT":
@@ -237,8 +237,8 @@ def write_script_md(src, cfg, tl, flags, slug, out):
     L.extend(f"- {f}" for f in open_flags) if open_flags else L.append("- none")
     allowed = sorted({sec for secs in cfg["gen_role_sections"].values() for sec in secs})
     L.append("\n## DO NOT USE THE VIDEO GENERATOR\n")
-    L.append("Wan clips only in scenes whose section is one of: " + ", ".join(allowed) + ", up to the cap, in the fill order. "
-             "Never on a product, a price, a screen, a face, a verdict or the held reveal itself. No Wan clip in any other scene.")
+    L.append("Generated clips only in scenes whose section is one of: " + ", ".join(allowed) + ", up to the cap, in the fill order. "
+             "Never on a product, a price, a screen, a face, a verdict or the held reveal itself. No generated clip in any other scene.")
     L.append("\n## AVATAR BLOCKS\n")
     for n in (1, 2, 3):
         ss = [s for s in tl if s["scene"].get("avatar_block") == n]
@@ -296,7 +296,7 @@ def write_narration(src, cfg, tl, slug, out):
 
 
 def write_prompts(src, cfg, tl, slug, out):
-    """One file: FLUX stills first, then Wan clips, one entry per shot id."""
+    """One file: FLUX stills first, then LTX clips, one entry per shot id."""
     prompts = src.get("prompts", {})
     flux = prompts.get("flux", {})
     wan = prompts.get("wan", {})
@@ -317,7 +317,7 @@ def write_prompts(src, cfg, tl, slug, out):
             L.append("")
     if not n_flux:
         L.append("No generated stills for this video.\n")
-    L.append("## Wan 2.2 TI2V-5B clips (1280x704 at 24 fps, 5 seconds, conformed to 25 fps in the render)\n")
+    L.append("## LTX-2.5 clips (1280x704 at 24 fps, 121 frames, 5.04 seconds, conformed to 25 fps in the render)\n")
     n_wan = 0
     for s in tl:
         for sh in s["shots"]:

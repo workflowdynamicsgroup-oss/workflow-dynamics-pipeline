@@ -7,7 +7,7 @@ Platform wording and policy change. Every item here carries `[VERIFY AT PUBLISH]
 | Flag | True when | Upload checklist action |
 |---|---|---|
 | synthetic_voice | Always (Chatterbox is a synthetic voice, including the avatar's audio) | Altered or synthetic content disclosure, `[VERIFY AT PUBLISH]` |
-| realistic_ai_visuals | Any FLUX still, any Wan clip, any generated backdrop, or a generated avatar | Altered or synthetic content disclosure, `[VERIFY AT PUBLISH]` |
+| realistic_ai_visuals | Any FLUX still, any LTX clip, any generated backdrop, or a generated avatar | Altered or synthetic content disclosure, `[VERIFY AT PUBLISH]` |
 | ai_person_visible | Avatar mode is generated | Altered or synthetic content disclosure for a realistic person; also the AI-generated profile setting, `[VERIFY AT PUBLISH]` |
 
 Flags never appear in narration or on screen. They are platform settings only. The Chatterbox watermark is noted in the checklist.

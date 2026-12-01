@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pod wrapper: LTX-2.5 distilled test clips on ONE GPU pod (48 GB card or larger). Same shape as run_wan_batch.sh.
+# Pod wrapper: LTX-2.5 distilled test clips on ONE GPU pod (48 GB card or larger). Same shape as the retired Wan batch wrapper (removed 2026-12-01; see git history).
 # Order: self-delete check, gated-repo preflight, setup, weights (HF or volume) to local disk, one clip per TSV row (each verified with ffprobe),
 # summary with seconds and peak VRAM per clip, R2 upload, hold, self-delete. A verified clip is skipped on resume; a failed clip is retried once.
 # TSV columns: id<TAB>shot<TAB>mode(i2v|t2v)<TAB>image R2 key or -<TAB>width<TAB>height<TAB>frames<TAB>prompt

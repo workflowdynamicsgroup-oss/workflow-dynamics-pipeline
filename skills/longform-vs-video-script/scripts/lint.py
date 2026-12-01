@@ -401,7 +401,7 @@ def check_shots(R, ctx):
                 if miss:
                     bad_stat.append(f"{sh['id']}: missing {miss}")
     R.add("R-SHOTS", not bad_tag, "every shot uses a pipeline tag" if not bad_tag else f"unknown shot tags: {bad_tag}")
-    R.add("R-SHOTS", not bad_dur, "shots are whole seconds: Wan clips and logos 2-5s, B-roll and real captures 2-10s, stills and stat cards 9-16s" if not bad_dur else f"shot durations the pipeline rejects: {bad_dur[:8]}")
+    R.add("R-SHOTS", not bad_dur, "shots are whole seconds: generated clips and logos 2-5s, B-roll and real captures 2-10s, stills and stat cards 9-16s" if not bad_dur else f"shot durations the pipeline rejects: {bad_dur[:8]}")
     R.add("R-SHOTS", not unfit, "every scene's shots fill its narration time" if not unfit else f"shots cannot fill the scene (add or remove shots): {unfit[:8]}")
     R.add("R-SHOTS", not bad_fields, "every shot has the fields its tag needs" if not bad_fields else f"missing shot fields: {bad_fields[:8]}")
     R.add("R-SHOTS", not bad_stat, "every stat card has value, label and source" if not bad_stat else f"stat cards without a source or label: {bad_stat}")
@@ -543,14 +543,14 @@ def check_genlimit(R, ctx):
         toks = set(re.findall(r"[a-z']+", p["text"].lower()))
         if toks & neg or any(ph in p["text"].lower() for ph in cfg["negation_words_in_prompts"] if " " in ph):
             bad_neg.append(pid)
-    R.add("R-GENLIMIT", not bad_w, "Wan prompts are 25-45 words" if not bad_w else f"Wan prompts outside 25-45 words: {bad_w}")
-    R.add("R-GENLIMIT", not bad_neg, "Wan prompts describe only what is there" if not bad_neg else f"negation words in Wan prompts (describe what is there instead): {bad_neg}")
+    R.add("R-GENLIMIT", not bad_w, "clip prompts are 25-45 words" if not bad_w else f"clip prompts outside 25-45 words: {bad_w}")
+    R.add("R-GENLIMIT", not bad_neg, "clip prompts describe only what is there" if not bad_neg else f"negation words in clip prompts (describe what is there instead): {bad_neg}")
     refs = {c.gen_video_of(sh["src"])["prompt_id"] for s in tl for sh in s["shots"] if c.gen_video_of(sh["src"])}
     missing = sorted(r for r in refs if r not in wan)
-    R.add("R-GENLIMIT", not missing, "every generated clip has a prompt" if not missing else f"clips without a Wan prompt: {missing}")
+    R.add("R-GENLIMIT", not missing, "every generated clip has a prompt" if not missing else f"clips without a clip prompt: {missing}")
     style = cfg["visual_style"]
-    dark = [pid for pid, p in wan.items() if re.search(r"\bdark\b|\bmoody\b|\bgloomy\b", p["text"].lower())]
-    R.add("R-GENLIMIT", not dark, "no dark or moody clip prompts" if not dark else f"prompts drift toward the dark/moody look the channel dropped: {dark}", severity="warn")
+    dark = [pid for pid, p in wan.items() if re.search(r"\bmoody\b|\bgloomy\b|\bhaze\b|\bfog\b|\bsmoke\b", p["text"].lower())]
+    R.add("R-GENLIMIT", not dark, "no moody or hazy clip prompts" if not dark else f"clip prompts with moody, haze, fog or smoke wording (the look that dragged earlier batches off target): {dark}", severity="warn")
 
 
 def check_noprops(R, ctx):
@@ -598,8 +598,8 @@ def check_stills(R, ctx):
     no_why = [r for r in dict.fromkeys(refs) if r in flux and len(str(flux[r].get("purpose", "")).split()) < 4]
     R.add("R-STILL", not no_kb, "every still names its Ken Burns move" if not no_kb else f"stills missing a ken_burns move (slow push direction): {no_kb}")
     R.add("R-STILL", not no_why, "every still states what point it supports" if not no_why else f"stills missing a purpose (4+ words, the point it makes for this scene): {no_why}")
-    R.add("R-STILL", not bad_words, "FLUX prompts carry depth layers, 'electric blue' and 16:9" if not bad_words else f"FLUX prompts missing required words: {bad_words}")
-    R.add("R-STILL", not off_palette, "FLUX prompts stay on the bright electric blue palette" if not off_palette else f"off-palette words in FLUX prompts (teal, green, amber, orange, dark, moody, haze, fog, smoke): {off_palette}")
+    R.add("R-STILL", not bad_words, "FLUX prompts carry depth layers and 16:9" if not bad_words else f"FLUX prompts missing required words: {bad_words}")
+    R.add("R-STILL", not off_palette, "FLUX prompts avoid moody, haze, fog and smoke wording" if not off_palette else f"FLUX prompts with moody, haze, fog or smoke wording: {off_palette}")
     unused = sorted(set(flux) - set(refs))
     R.add("R-STILL", not unused, "no unused FLUX prompts" if not unused else f"prompts never used: {unused}", severity="warn")
 

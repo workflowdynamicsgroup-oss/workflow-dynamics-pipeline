@@ -20,7 +20,7 @@
     "narration": "Chatterbox TTS, cloned voice, 153 wpm measured 2026-11-24",
     "avatar": "Ditto talking-head avatar (720x540 source, cut out and shown at 20% of frame width) over the base layer, three scripted blocks",
     "stills": "FLUX.1-schnell 1024x1024, up to 4 per video, shown 9-16 s with a slow push",
-    "clips": "Wan 2.2 TI2V-5B 1280x704 at 24 fps, conformed to 25 fps",
+    "clips": "LTX-2.5 distilled, 1280x704 (16:9) or 704x1280 (Shorts) at 24 fps, 121 frames, conformed to 25 fps",
     "broll": "Pixabay stock footage found from the shot's one- or two-noun search (Pexels untested)",
     "captions": "Whisper word timestamps on the final narration audio, full transcript",
     "encode": "FFmpeg",
@@ -65,15 +65,15 @@
     "confirmed": true
   },
   "visual_style": {
-    "clip_lead_color": "bright electric blue",
+    "direction": "Per scene: name a palette and a tech background (server rooms, code glow, warm offices, city night), bright even key light, one clear focal point. Never one palette for the whole video.",
     "clip_mood": "bright, high-contrast, dramatic, scroll-stopping",
-    "clip_avoid": "dark green, dark moody, low-contrast scenes, money and time props",
-    "still_direction": "A concrete scene or plain object that illustrates the line being spoken, people allowed, bright electric blue background, bright even light, one clear focal point, plain unmarked props."
+    "clip_avoid": "haze, fog, smoke, low-contrast scenes, money and time props, product screens",
+    "still_direction": "A concrete scene or plain object that illustrates the line being spoken, people allowed, the scene's own palette, bright even light, one clear focal point, plain unmarked props."
   },
   "licenses": {
     "FLUX.1-schnell": "Apache 2.0",
     "Chatterbox": "MIT (watermark accepted)",
-    "Wan 2.2 TI2V-5B": "Apache 2.0 (per model card and repo)",
+    "LTX-2.5": "LTX-2.x Community License (commercial use free under $10M annual revenue)",
     "Whisper": "MIT",
     "Ditto": null
   },
@@ -335,7 +335,7 @@
   },
   "ai_flag_checklist": {
     "synthetic_voice": "Narration is a Chatterbox synthetic voice (cloned from the owner's own voice).",
-    "realistic_ai_visuals": "Video contains FLUX stills or Wan clips.",
+    "realistic_ai_visuals": "Video contains FLUX stills or LTX clips.",
     "ai_person_visible": "On-screen avatar is generated (Ditto)."
   },
   "intake_required_fields": [
@@ -376,18 +376,14 @@
     "currency",
     "safe deposit"
   ],
-  "flux_required_phrases": [
-    "electric blue"
-  ],
+  "flux_required_phrases": [],
   "flux_banned_words": [
-    "teal",
-    "green",
-    "amber",
-    "orange",
-    "dark",
     "moody",
     "haze",
+    "hazy",
     "fog",
-    "smoke"
+    "foggy",
+    "smoke",
+    "smoky"
   ]
 }
