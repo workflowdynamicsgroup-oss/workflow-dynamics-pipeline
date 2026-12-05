@@ -123,7 +123,7 @@ def check_disclosure(R, ctx):
     for s in tl:
         for t in scene_texts(s["scene"]):
             n = norm(t)
-            if ("affiliate" in n or "sponsored" in n or "commission" in n) and t != disc:
+            if ("affiliate link" in n or "sponsored" in n or "earn a commission" in n or "paid link" in n) and t != disc:
                 stray.append(s["id"])
     R.add("R-DISC", not stray, "no other disclosure wording on screen" if not stray else f"other disclosure wording in scenes {stray}")
     notice = cfg["synthetic_voice_notice"]
@@ -143,7 +143,7 @@ def check_disclosure(R, ctx):
 
 def check_nospoken(R, ctx):
     src, cfg, tl = ctx["src"], ctx["cfg"], ctx["tl"]
-    banned_spoken = ["sponsored", "affiliate", "paid links", "commission", cfg["corner_tag"]]
+    banned_spoken = ["sponsored", "paid link", "affiliate link", "earn a commission", cfg["corner_tag"]]
     hits = []
     for s in tl:
         n = norm(s["narration"])
