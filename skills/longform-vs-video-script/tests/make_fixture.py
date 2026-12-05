@@ -42,7 +42,7 @@ def broll_text(i):
 def make(ghl=False):
     A = "GoHighLevel" if ghl else "Alpha CRM"
     B = "Beta Funnels"
-    disc = CFG["disclosure_strings"]["unsponsored"]
+    disc = CFG["disclosure"]["on_screen_word"]
     scenes = []
     def est(line):
         n, _, _ = c.to_narration(line, CFG)
@@ -60,7 +60,8 @@ def make(ghl=False):
 
     # --- hook (avatar block 1)
     add("hook", "Hook", "One costs $97. One costs triple.", chapter="Intro",
-        osd=[{"text": disc, "at_s": 0, "dur_s": 5}, {"text": "$97", "at_s": 0.6, "dur_s": 2}, {"text": "TRIPLE", "at_s": 2.2, "dur_s": 1.5}],
+        osd=[{"text": disc, "at_s": 0, "dur_s": 5}, {"text": "$97", "at_s": 0.6, "dur_s": 2}, {"text": "TRIPLE", "at_s": 2.2, "dur_s": 1.5},
+             {"text": CFG["synthetic_voice_notice"], "at_s": 3, "dur_s": 2}],
         plan=[{"tag": "GEN-VIDEO", "role": "hook", "prompt_id": "w1"}, None])
     add("hook", "Stakes 1", "Pick the wrong one and you'll pay for it all year, in money and in hours you never get back.", avatar_block=1)
     add("hook", "Stakes 2", "Most people compare sticker prices. [BEAT] That's the mistake, and it's the one this video fixes.", avatar_block=1)
@@ -393,7 +394,7 @@ def make(ghl=False):
             "vs_page_url": "https://example.com/vs", "slug": "ghl-vs-beta-fixture" if ghl else "alpha-vs-beta-fixture",
             "primary_keyword": f"{A} vs {B}", "primary_keyword_status": "assumed", "secondary_keywords": ["fixture keyword"],
             "tiers": {"a": {"tier": "hands-on", "tested_components": ["pipelines", "automations"]}, "b": {"tier": "research"}},
-            "disclosure_type": "unsponsored", "avatar": {"mode": "generated"}, "gen_video_cap": 4, "wpm": 182,
+            "avatar": {"mode": "generated"}, "gen_video_cap": 4, "wpm": 182,
             "segments": ["Solo operators", "Agency owners", "Scaling startups"],
             "render_composition": "Long16x9",
             "style_families": ["isometric 3D", "macro photoreal object", "paper-cut editorial collage"],
@@ -404,7 +405,7 @@ def make(ghl=False):
             "hook_options": {"A": {"line": scenes[0]["line"], "type": "number-led claim"},
                              "B": {"scene_lines": ["Two plans. One bill surprises you.", "Which one is it?"], "type": "pain-first"}},
             "packaging": {"titles": [f"{A} vs {B}: the real cost", f"{A} or {B}? Pick by situation", f"{A} vs {B} total cost compared"],
-                          "description_body": f"{A} vs {B} compared on setup, features, integrations, support, and total monthly cost. FIXTURE ONLY.",
+                          "description_body": f"{CFG['disclosure']['description_first_line']}\n{CFG['disclosure']['description_link']}\n{A} vs {B} compared on setup, features, integrations, support, and total monthly cost. FIXTURE ONLY.",
                           "tags": [f"{A} vs {B}", f"{A} review", f"{B} review", "crm comparison", "funnel software"]},
             "verify_flags": [{"tag": "VERIFY AT PUBLISH", "item": "fixture figures are fictional", "in_table": True}],
             "link_placeholders": ["VS page URL placeholder"],

@@ -31,7 +31,7 @@ while i < len(args):
 pkg, shots_p, caps_p, dur = pos[0], pos[1], pos[2], float(pos[3])
 shots = json.load(open(shots_p, encoding="utf-8"))
 caps = json.load(open(caps_p, encoding="utf-8"))
-DISCLOSURE = "Some links here are affiliate links. I may earn a commission."
+DISCLOSURE = "Sponsored"  # the fixed on-screen word, from config.json disclosure.on_screen_word
 
 overlays = json.load(open(opts["overlays"], encoding="utf-8")) if "overlays" in opts else {}
 compare = {}
@@ -94,8 +94,8 @@ def props(fmt):
     out = {
         "format": fmt, "fps": FPS, "durationSec": dur, "shots": sh,
         "captions": caps, "disclosure": DISCLOSURE,
-        "disclosureWindowsSec": [[0, 5], [max(0, dur - 5), dur]],
-        "cornerTag": "Affiliate links",
+        "disclosureWindowsSec": [[0, 5]],  # TODO: add a window for each CTA button, from the scene timing
+        "cornerTag": "Sponsored",
         "grade": "grade" in opts,
         "avatarBlocks": avatar_segments(fmt),
     }

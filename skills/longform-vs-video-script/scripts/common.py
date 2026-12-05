@@ -342,8 +342,8 @@ def compute_ai_flags(src, tl):
 
 
 def disclosure_string(src, cfg):
-    t = src["video"].get("disclosure_type") or cfg["defaults"]["disclosure_type"]
-    return cfg["disclosure_strings"][t]
+    """The on-screen disclosure word. One fixed word for every video."""
+    return cfg["disclosure"]["on_screen_word"]
 
 
 def abs_text_start(entry, scene_start, scene_dur):

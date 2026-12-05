@@ -14,7 +14,7 @@ Required:
 
 Also ask once, in the same message: (a) keyword evidence you already have (volume, autocomplete); (b) a series tag; (c) whether a page for this comparison already exists on the site (read-only lookup, report its URL, never edit it). Items that depend on the production stack (RunPod time, voice reference path, Wan test clip) are expected open items: list them in the final message and do not ask about them.
 
-Optional (defaults in brackets): avatar mode [generated]; exactly 3 audience segments [research them]; disclosure type [unsponsored]; tone; prior hook LINEs [read variation-log.json]; legitimate discount or trial [look up]; Apify keep or drop [keep]; measured wpm [`defaults.wpm`; run `retime.py` on the real audio for exact timing]; existing videos to link; generated-clip cap 0 to `gen_video_cap_max` [`defaults.gen_video_cap`]; helper agents on or off [on].
+Optional (defaults in brackets): avatar mode [generated]; exactly 3 audience segments [research them]; tone; prior hook LINEs [read variation-log.json]; legitimate discount or trial [look up]; Apify keep or drop [keep]; measured wpm [`defaults.wpm`; run `retime.py` on the real audio for exact timing]; existing videos to link; generated-clip cap 0 to `gen_video_cap_max` [`defaults.gen_video_cap`]; helper agents on or off [on].
 
 Disclosure framing: do not assume both products are sold as affiliate offers. Disclose exactly the relationship that exists. If a product has no affiliate link, say so at intake; its button is dropped and the honest-segments rule below still applies.
 

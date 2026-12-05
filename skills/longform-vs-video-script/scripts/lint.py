@@ -100,16 +100,12 @@ def check_structure(R, ctx):
 def check_disclosure(R, ctx):
     src, cfg, tl = ctx["src"], ctx["cfg"], ctx["tl"]
     disc = c.disclosure_string(src, cfg)
-    allowed = set(cfg["disclosure_strings"].values())
-    runtime = tl[-1]["end"]
+    window = float(cfg["disclosure"]["first_seconds"])
     first = tl[0]
-    ok_first = any(e["text"] == disc and c.abs_text_start(e, first["start"], first["dur"]) <= 0.5 and float(e.get("dur_s", 3)) >= 4.9
+    ok_first = any(e["text"] == disc and c.abs_text_start(e, first["start"], first["dur"]) <= window
                    for e in first["scene"].get("on_screen_text", []))
-    R.add("R-DISC", ok_first, "disclosure on screen 0:00-0:05" if ok_first else "scene 1 needs the exact disclosure string at 0:00 for 5s")
-    last = tl[-1]
-    ok_last = any(e["text"] == disc and c.abs_text_start(e, last["start"], last["dur"]) >= runtime - 5.05
-                  for e in last["scene"].get("on_screen_text", []))
-    R.add("R-DISC", ok_last, "disclosure in the final 5 seconds" if ok_last else "final scene needs the disclosure string in the last 5s (at_s -5)")
+    R.add("R-DISC", ok_first, f"'{disc}' on screen within the first {window:.0f} seconds" if ok_first
+          else f"scene 1 needs '{disc}' on screen within the first {window:.0f} seconds")
     bad_cta = []
     for s in tl:
         cta = s["scene"].get("cta_button")
@@ -117,25 +113,29 @@ def check_disclosure(R, ctx):
             continue
         a = c.abs_text_start(cta, s["start"], s["dur"])
         b = a + float(cta.get("dur_s", cfg["cta"]["duration_s"]))
-        okd = any(e["text"] == disc and float(e.get("dur_s", 3)) >= 4.9 and
+        okd = any(e["text"] == disc and
                   c.abs_text_start(e, s["start"], s["dur"]) < b and c.abs_text_start(e, s["start"], s["dur"]) + float(e.get("dur_s", 3)) > a
                   for e in s["scene"].get("on_screen_text", []))
         if not okd:
             bad_cta.append(s["id"])
-    R.add("R-DISC", not bad_cta, "disclosure shown for 5s at every CTA button" if not bad_cta else f"scenes without disclosure at CTA: {bad_cta}")
+    R.add("R-DISC", not bad_cta, f"'{disc}' on screen at every CTA button" if not bad_cta else f"scenes without '{disc}' at CTA: {bad_cta}")
     stray = []
     for s in tl:
         for t in scene_texts(s["scene"]):
-            if "affiliate link" in norm(t) and t not in allowed:
+            n = norm(t)
+            if ("affiliate" in n or "sponsored" in n or "commission" in n) and t != disc:
                 stray.append(s["id"])
-    R.add("R-DISC", not stray, "no reworded disclosure strings" if not stray else f"reworded disclosure in scenes {stray}")
+    R.add("R-DISC", not stray, "no other disclosure wording on screen" if not stray else f"other disclosure wording in scenes {stray}")
+    notice = cfg["synthetic_voice_notice"]
+    notice_on = any(e["text"] == notice for s in tl for e in s["scene"].get("on_screen_text", []))
+    R.add("R-AIFLAG", notice_on, "synthetic-voice notice on screen" if notice_on else "the synthetic-voice notice must appear on screen exactly as config.json has it")
     pk = src["video"].get("packaging", {})
     body = pk.get("description_body", "")
     kw = src["video"].get("primary_keyword", "")
-    first_sentence = re.split(r"(?<=[.!?])\s+", body.strip())[0] if body.strip() else ""
-    R.add("R-DISC", bool(kw) and norm(kw) in norm(first_sentence),
-          "primary search phrase is in the first description sentence" if kw and norm(kw) in norm(first_sentence)
-          else "primary search phrase missing from the first sentence of description_body", severity="standard")
+    # description_body holds the lines after the fixed disclosure sentence and link.
+    R.add("R-DISC", bool(kw) and norm(kw) in norm(body),
+          "primary search phrase is in the description body" if kw and norm(kw) in norm(body)
+          else "primary search phrase missing from description_body", severity="standard")
     R.add("R-DISC", len(pk.get("titles", [])) == 3 and len(pk.get("tags", [])) == 5,
           "three titles and five tags" if len(pk.get("titles", [])) == 3 and len(pk.get("tags", [])) == 5
           else "packaging needs exactly 3 titles and 5 tags")
@@ -143,11 +143,11 @@ def check_disclosure(R, ctx):
 
 def check_nospoken(R, ctx):
     src, cfg, tl = ctx["src"], ctx["cfg"], ctx["tl"]
-    allowed = list(cfg["disclosure_strings"].values()) + [cfg["corner_tag"]]
+    banned_spoken = ["sponsored", "affiliate", "paid links", "commission", cfg["corner_tag"]]
     hits = []
     for s in tl:
         n = norm(s["narration"])
-        if "affiliate link" in n or any(norm(a) in n for a in allowed):
+        if any(norm(a) in n for a in banned_spoken):
             hits.append(s["id"])
     R.add("R-NOSPOKEN", not hits, "no disclosure or corner-tag text in narration" if not hits else f"disclosure text in narration of scenes {hits}")
     hook_hits = []
@@ -162,7 +162,7 @@ def check_nospoken(R, ctx):
         p = out / f"{ctx['slug']}-narration.txt"
         if p.exists():
             txt = norm(p.read_text(encoding="utf-8"))
-            bad = "affiliate link" in txt or any(norm(a) in txt for a in allowed)
+            bad = any(norm(a) in txt for a in banned_spoken)
             R.add("R-NOSPOKEN", not bad, "narration file is clear of disclosure text" if not bad else "narration file contains disclosure text")
 
 
@@ -844,11 +844,14 @@ def check_packaging_files(R, ctx):
     sp = out / f"{slug}-script.md"
     if sp.exists():
         txt = sp.read_text(encoding="utf-8").splitlines()
-        disc = c.disclosure_string(src, cfg)
+        want = cfg["disclosure"]["description_first_line"]
+        link = cfg["disclosure"]["description_link"]
         try:
             i = next(n for n, l in enumerate(txt) if l.strip() == "**Description**")
-            first = next(l for l in txt[i + 1:] if l.strip())
-            R.add("R-DISC", first.strip() == disc, "description's first line is the disclosure string" if first.strip() == disc else "description first line is not the exact disclosure string")
+            body = [l.strip() for l in txt[i + 1:] if l.strip()]
+            first = body[0] if body else ""
+            R.add("R-DISC", first == want, "description's first line is the site disclosure sentence" if first == want else "description first line is not the exact site disclosure sentence")
+            R.add("R-DISC", any(link in l for l in body[:3]), "affiliate disclosure link follows the first line" if any(link in l for l in body[:3]) else "description needs the affiliate disclosure link right after the first line")
         except StopIteration:
             R.add("R-DISC", False, "description block not found in the script file")
 

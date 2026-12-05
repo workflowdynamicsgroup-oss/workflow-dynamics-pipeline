@@ -23,7 +23,7 @@ INSTALL_KEYS = {"RUNPOD TIME"}
 LOCKED_KEYS = [
     "PRODUCT A", "PRODUCT B", "VS PAGE URL / ANCHORS", "PRIMARY KEYWORD", "SECONDARY KEYWORDS",
     "KEYWORD EVIDENCE", "SERIES TAG", "RENDER COMPOSITION", "AUTHORITY TIER A / B",
-    "TESTED COMPONENTS A / B", "BADGE A / B", "DISCLOSURE TYPE", "DISCLOSURE TEXT",
+    "TESTED COMPONENTS A / B", "BADGE A / B", "DISCLOSURE TEXT",
     "YT PAID-PROMO TOGGLE", "AI FLAGS", "AUDIENCE SEGMENTS", "CORE USE CASE",
     "PRICING A / B (USD, verified [date], source URLs)", "DISCOUNT / OFFER", "FEATURE COMPARISON",
     "TCO A / B", "HELD REVEAL NUMBER", "THIRD-PARTY RATINGS A / B", "WHO SHOULD PICK A / B",
@@ -206,7 +206,7 @@ def build_manifest(src, cfg, tl, flags, slug, timing_source):
         "avatar_blocks": blocks,
         "overlays": [{
             "type": "corner_tag", "text": cfg["corner_tag"], "from_s": 0,
-            "to_s": int(round(runtime)), "opacity": 0.35,
+            "to_s": int(round(runtime)), "opacity": cfg["disclosure"]["corner_tag_opacity"],
         }],
         "shots": shots,
     }
@@ -214,7 +214,6 @@ def build_manifest(src, cfg, tl, flags, slug, timing_source):
 
 def write_script_md(src, cfg, tl, flags, slug, out):
     v = src["video"]
-    disc = c.disclosure_string(src, cfg)
     pk = v.get("packaging", {})
     chs = chapters(tl)
     L = []
@@ -224,7 +223,8 @@ def write_script_md(src, cfg, tl, flags, slug, out):
     for i, t in enumerate(pk.get("titles", []), 1):
         L.append(f"{i}. {t}")
     L.append("\n**Description**\n")
-    L.append(disc)
+    L.append(cfg["disclosure"]["description_first_line"])
+    L.append(cfg["disclosure"]["description_link"])
     if pk.get("description_body"):
         L.append("\n" + pk["description_body"])
     if chs:
@@ -373,12 +373,12 @@ def write_assets(src, cfg, tl, slug, out):
 
 
 def write_upload(src, cfg, tl, flags, slug, out):
-    disc = c.disclosure_string(src, cfg)
     chs = chapters(tl)
     es = next((s for s in tl if s["scene"].get("end_screen_start")), None)
     L = [f"# Upload checklist: {src['video']['product_a']} vs {src['video']['product_b']}\n", "## YouTube\n"]
     L.append("- Title: choose one of the three options in the script file.")
-    L.append(f"- Description, first line exactly: {disc}")
+    L.append(f"- Description, first line exactly: {cfg['disclosure']['description_first_line']}")
+    L.append(f"- Description, second line: link to {cfg['disclosure']['description_link']}")
     L.append(f"- Paid-promotion toggle: {cfg['platform']['paid_promo_toggle']}. "
              "The on-screen disclosure does not replace it. [VERIFY AT PUBLISH] confirm the requirement on the current platform policy page.")
     L.append("- AI flags (copied from the scene manifest, never set here):")
@@ -435,8 +435,9 @@ def locked_facts_values(src, cfg, tl, flags, workspace, lint_result="pending"):
         "AUTHORITY TIER A / B": f"{ta.get('tier', '?')} / {tb.get('tier', '?')}",
         "TESTED COMPONENTS A / B": f"{'; '.join(ta.get('tested_components', [])) or 'N/A'} / {'; '.join(tb.get('tested_components', [])) or 'N/A'}",
         "BADGE A / B": f"{cfg['badges'].get(ta.get('tier'), '?')} / {cfg['badges'].get(tb.get('tier'), '?')}",
-        "DISCLOSURE TYPE": v.get("disclosure_type", cfg["defaults"]["disclosure_type"]),
-        "DISCLOSURE TEXT": c.disclosure_string(src, cfg),
+        "DISCLOSURE TEXT": (f"on screen: '{c.disclosure_string(src, cfg)}' in the first {cfg['disclosure']['first_seconds']} s, "
+                            f"at every CTA button, corner tag at {cfg['disclosure']['corner_tag_opacity']} opacity; "
+                            f"description first line: {cfg['disclosure']['description_first_line']}"),
         "YT PAID-PROMO TOGGLE": cfg["platform"]["paid_promo_toggle"],
         "AI FLAGS": (f"synthetic_voice: {str(flags['synthetic_voice']).lower()}; "
                      f"realistic_ai_visuals: {str(flags['realistic_ai_visuals']).lower()} (shots: {shots_line}); "

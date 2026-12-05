@@ -16,7 +16,7 @@ The single source of truth. Write the script once here; every export is generate
 | primary_keyword, primary_keyword_status | `validated` or `assumed`. |
 | secondary_keywords | List. |
 | tiers | `{"a": {"tier": "hands-on", "tested_components": [...]}, "b": {"tier": "research"}}`. |
-| disclosure_type | unsponsored, sponsored or free_access. |
+| disclosure | Not set per video. The disclosure is fixed in config.json (`disclosure`) and applies to every video. |
 | avatar | `{"mode": "generated" | "footage" | "none"}`. |
 | gen_video_cap | 0 to `gen_video_cap_max`. |
 | wpm | Measured words per minute, else omit (default 182 from config). |
