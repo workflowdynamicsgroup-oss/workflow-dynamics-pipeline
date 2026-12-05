@@ -47,3 +47,7 @@ Brody can change any of these for a single video. Record the override in the sou
 ## Output
 
 Return the source file, the exports, and a short list of the generated pictures and clips used against their limits. Say whether the footage choices were applied and which lines still need verifying.
+
+## Rules checked by lint
+
+Every source file is checked by `scripts/lint.py` before the gate, and every export again after it is built. The full rule list, with what each rule checks, is in `references/script-rules.md`. Limits and wording come from `config.json`. A failed critical rule stops the run.
