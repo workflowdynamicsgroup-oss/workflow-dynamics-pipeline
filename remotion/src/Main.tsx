@@ -120,6 +120,7 @@ export const Main: React.FC<VideoProps> = (p) => {
       <DisclosureLayer
         text={p.disclosure}
         windows={disclosureFrames}
+        ctaWindows={(p.ctaButtons ?? []).map((b) => [toFrame(b.startSec, fps), toFrame(b.endSec, fps)])}
         vertical={vertical}
       />
 
@@ -239,7 +240,7 @@ const CtaLayer: React.FC<{buttons: {from: number; to: number; text: string}[]; v
         position: 'absolute',
         left: 0,
         right: 0,
-        bottom: vertical ? 790 : 340,
+        top: vertical ? 120 : 36,
         display: 'flex',
         justifyContent: 'center',
         transform: `scale(${pop})`,
@@ -287,21 +288,23 @@ const NoticeLayer: React.FC<{text: string; windows: number[][]; vertical: boolea
 };
 
 // On-screen disclosure only (R-DISC): never in the narration or captions.
-const DisclosureLayer: React.FC<{text: string; windows: number[][]; vertical: boolean}> = ({
+const DisclosureLayer: React.FC<{text: string; windows: number[][]; ctaWindows: number[][]; vertical: boolean}> = ({
   text,
   windows,
+  ctaWindows,
   vertical,
 }) => {
   const frame = useCurrentFrame();
   const visible = windows.some(([a, b]) => frame >= a && frame < b);
   if (!visible || !text) return null;
+  const underCta = ctaWindows.some(([a, b]) => frame >= a && frame < b);
   return (
     <div
       style={{
         position: 'absolute',
         left: vertical ? 65 : 0,
         right: vertical ? 65 : 0,
-        bottom: vertical ? 700 : 290,
+        ...(underCta ? {top: vertical ? 120 + 70 : 36 + 76} : {bottom: vertical ? 700 : 290}),
         textAlign: 'center',
         color: '#fff',
         fontFamily: 'Arial, sans-serif',
