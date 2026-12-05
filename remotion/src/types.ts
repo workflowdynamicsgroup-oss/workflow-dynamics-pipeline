@@ -44,6 +44,7 @@ export type VideoProps = {
   disclosureWindowsSec: [number, number][];
   cornerTag: string;
   cornerTagOpacity?: number; // from config disclosure.corner_tag_opacity
+  ctaButtons?: {startSec: number; endSec: number; text: string}[]; // call-to-action buttons from the source file
   noticeText?: string; // synthetic-voice notice, on screen only
   noticeWindowsSec?: [number, number][];
   grade?: boolean; // light blue grade over video clips (Shorts)

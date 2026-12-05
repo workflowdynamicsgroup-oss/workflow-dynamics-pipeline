@@ -123,6 +123,11 @@ export const Main: React.FC<VideoProps> = (p) => {
         vertical={vertical}
       />
 
+      <CtaLayer
+        buttons={(p.ctaButtons ?? []).map((b) => ({from: toFrame(b.startSec, fps), to: toFrame(b.endSec, fps), text: b.text}))}
+        vertical={vertical}
+      />
+
       <NoticeLayer
         text={p.noticeText ?? ''}
         windows={(p.noticeWindowsSec ?? []).map(([a, b]) => [toFrame(a, fps), toFrame(b, fps)])}
@@ -218,6 +223,42 @@ const CornerTag: React.FC<{text: string; vertical: boolean; hideWhen: number[][]
       }}
     >
       {text}
+    </div>
+  );
+};
+
+// Call-to-action button: shows for its window, just above the disclosure line, which shows for the same window.
+const CtaLayer: React.FC<{buttons: {from: number; to: number; text: string}[]; vertical: boolean}> = ({buttons, vertical}) => {
+  const frame = useCurrentFrame();
+  const b = buttons.find((x) => frame >= x.from && frame < x.to);
+  if (!b) return null;
+  const pop = interpolate(frame - b.from, [0, 8], [0.85, 1], {extrapolateRight: 'clamp'});
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        bottom: vertical ? 790 : 360,
+        display: 'flex',
+        justifyContent: 'center',
+        transform: `scale(${pop})`,
+      }}
+    >
+      <span
+        style={{
+          background: '#1E6BFF',
+          color: '#fff',
+          fontFamily: 'Arial, sans-serif',
+          fontWeight: 700,
+          fontSize: vertical ? 34 : 38,
+          padding: '14px 34px',
+          borderRadius: 14,
+          boxShadow: '0 4px 14px rgba(0,0,0,0.35)',
+        }}
+      >
+        {b.text}
+      </span>
     </div>
   );
 };

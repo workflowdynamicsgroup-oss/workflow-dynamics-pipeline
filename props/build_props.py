@@ -129,6 +129,22 @@ def notice_windows():
 
 NOTICE = notice_windows()
 
+def cta_buttons():
+    """One button per scene with cta_button, for as long as the disclosure window for it runs."""
+    if "source" not in opts or "timing" not in opts:
+        return []
+    src_doc = json.load(open(opts["source"], encoding="utf-8"))
+    scenes = json.load(open(opts["timing"], encoding="utf-8"))["scenes"]
+    out = []
+    for sc in src_doc["scenes"]:
+        cta, t = sc.get("cta_button"), scenes.get(str(sc["id"]))
+        if not cta or not t:
+            continue
+        at = float(cta.get("at_s", 0))
+        start = t["end"] + at if at < 0 else t["start"] + at
+        out.append({"startSec": round(start, 3), "endSec": round(start + float(cta.get("dur_s", 5)), 3), "text": cta["wording"]})
+    return out
+
 def props(fmt):
     sh = []
     for s in shots:
@@ -150,6 +166,7 @@ def props(fmt):
         "disclosureWindowsSec": DISCLOSURE_WINDOWS,
         "cornerTag": "Sponsored",
         "cornerTagOpacity": NOTICE["opacity"],
+        "ctaButtons": cta_buttons(),
         "noticeText": NOTICE["text"],
         "noticeWindowsSec": NOTICE["windows"],
         "grade": "grade" in opts,
