@@ -123,7 +123,13 @@ export const Main: React.FC<VideoProps> = (p) => {
         vertical={vertical}
       />
 
-      <CornerTag text={p.cornerTag} vertical={vertical} hideWhen={disclosureFrames} />
+      <NoticeLayer
+        text={p.noticeText ?? ''}
+        windows={(p.noticeWindowsSec ?? []).map(([a, b]) => [toFrame(a, fps), toFrame(b, fps)])}
+        vertical={vertical}
+      />
+
+      <CornerTag text={p.cornerTag} vertical={vertical} hideWhen={disclosureFrames} opacity={p.cornerTagOpacity ?? 0.55} />
     </AbsoluteFill>
   );
 };
@@ -193,7 +199,7 @@ const ShotText: React.FC<{shot: ShotProps; vertical: boolean}> = ({shot, vertica
 };
 
 // Corner tag: sits inside the 65 px right margin on a Short and gives way to the disclosure line while that shows.
-const CornerTag: React.FC<{text: string; vertical: boolean; hideWhen: number[][]}> = ({text, vertical, hideWhen}) => {
+const CornerTag: React.FC<{text: string; vertical: boolean; hideWhen: number[][]; opacity: number}> = ({text, vertical, hideWhen, opacity}) => {
   const frame = useCurrentFrame();
   if (hideWhen.some(([a, b]) => frame >= a && frame < b)) return null;
   return (
@@ -202,7 +208,7 @@ const CornerTag: React.FC<{text: string; vertical: boolean; hideWhen: number[][]
         position: 'absolute',
         right: vertical ? 90 : 30,
         top: vertical ? 1180 : 30,
-        opacity: 0.55,
+        opacity,
         color: '#fff',
         background: 'rgba(11,31,58,0.7)',
         padding: '4px 12px',
@@ -212,6 +218,29 @@ const CornerTag: React.FC<{text: string; vertical: boolean; hideWhen: number[][]
       }}
     >
       {text}
+    </div>
+  );
+};
+
+// Synthetic-voice notice: on screen only, just above the disclosure line (R-AIFLAG).
+const NoticeLayer: React.FC<{text: string; windows: number[][]; vertical: boolean}> = ({text, windows, vertical}) => {
+  const frame = useCurrentFrame();
+  const visible = windows.some(([a, b]) => frame >= a && frame < b);
+  if (!visible || !text) return null;
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: vertical ? 65 : 0,
+        right: vertical ? 65 : 0,
+        bottom: vertical ? 760 : 350,
+        textAlign: 'center',
+        color: '#fff',
+        fontFamily: 'Arial, sans-serif',
+        fontSize: vertical ? 26 : 28,
+      }}
+    >
+      <span style={{background: 'rgba(11,31,58,0.75)', padding: '6px 20px', borderRadius: 8}}>{text}</span>
     </div>
   );
 };

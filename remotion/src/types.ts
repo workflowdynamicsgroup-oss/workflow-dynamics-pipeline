@@ -43,6 +43,9 @@ export type VideoProps = {
   disclosure: string;
   disclosureWindowsSec: [number, number][];
   cornerTag: string;
+  cornerTagOpacity?: number; // from config disclosure.corner_tag_opacity
+  noticeText?: string; // synthetic-voice notice, on screen only
+  noticeWindowsSec?: [number, number][];
   grade?: boolean; // light blue grade over video clips (Shorts)
   narrationSrc?: string;
   avatarBlocks?: AvatarBlock[];

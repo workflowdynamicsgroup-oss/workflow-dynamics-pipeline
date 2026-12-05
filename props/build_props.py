@@ -72,7 +72,18 @@ def disclosure_windows():
         start = t["end"] + at if at < 0 else t["start"] + at
         dur = float(cta.get("dur_s", cfg["cta"]["duration_s"]))
         wins.append([round(start, 3), round(start + dur, 3)])
-    return wins
+    # any scene that lists the disclosure word on screen (for example the end screen) also gets its window
+    word = cfg["disclosure"]["on_screen_word"]
+    for sc in src_doc["scenes"]:
+        t = scenes.get(str(sc["id"]))
+        for ot in sc.get("on_screen_text", []):
+            if t and ot.get("text") == word:
+                at = float(ot.get("at_s", 0))
+                start = t["end"] + at if at < 0 else t["start"] + at
+                w = [round(start, 3), round(start + float(ot.get("dur_s", 5)), 3)]
+                if w not in wins:
+                    wins.append(w)
+    return sorted(wins)
 
 def avatar_segments(fmt):
     if "timing" not in opts or "blocks" not in opts:
@@ -99,6 +110,25 @@ def avatar_segments(fmt):
 
 DISCLOSURE_WINDOWS = disclosure_windows()
 
+def notice_windows():
+    """Where the synthetic-voice notice shows: scene on-screen text whose text is the configured notice."""
+    cfg_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "skills", "longform-vs-video-script", "config.json")
+    cfg = json.load(open(cfg_path, encoding="utf-8"))
+    out = {"text": cfg["synthetic_voice_notice"], "windows": [], "opacity": cfg["disclosure"]["corner_tag_opacity"]}
+    if "source" not in opts or "timing" not in opts:
+        return out
+    src_doc = json.load(open(opts["source"], encoding="utf-8"))
+    scenes = json.load(open(opts["timing"], encoding="utf-8"))["scenes"]
+    for sc in src_doc["scenes"]:
+        t = scenes.get(str(sc["id"]))
+        for ot in sc.get("on_screen_text", []):
+            if t and ot.get("text") == out["text"]:
+                start = t["start"] + float(ot.get("at_s", 0))
+                out["windows"].append([round(start, 3), round(start + float(ot.get("dur_s", 5)), 3)])
+    return out
+
+NOTICE = notice_windows()
+
 def props(fmt):
     sh = []
     for s in shots:
@@ -119,6 +149,9 @@ def props(fmt):
         "captions": caps, "disclosure": DISCLOSURE,
         "disclosureWindowsSec": DISCLOSURE_WINDOWS,
         "cornerTag": "Sponsored",
+        "cornerTagOpacity": NOTICE["opacity"],
+        "noticeText": NOTICE["text"],
+        "noticeWindowsSec": NOTICE["windows"],
         "grade": "grade" in opts,
         "avatarBlocks": avatar_segments(fmt),
     }
