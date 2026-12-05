@@ -108,8 +108,21 @@ log "SETUP_DONE seconds=$(( $(date +%s) - t1 ))"
 # --- render
 t2=$(date +%s)
 FARGS=(); [ -n "${FRAMES:-}" ] && FARGS=(--frames="$FRAMES")
-npx remotion render src/index.ts "${COMP:-Long16x9}" "$OUT/video.mp4" --props="$PKG/${PROPS_FILE:-props-16x9.json}" --public-dir="$PKG" --concurrency="$(nproc)" "${FARGS[@]}" 2>&1 | tr '\r' '\n' | awk 'NR%40==0 || /rror/' | tail -n 60 | tee -a "$LOG"
-RC=${PIPESTATUS[0]}
+# Diagnostics: the full render output goes to its own file (uploaded with the log), progress shows live, a heartbeat
+# records load and processes every 20 s, and the render has a hard timeout so a stuck frame fails with evidence.
+FULL="$LOG_DIR/render.full.log"; : > "$FULL"
+( while true; do sleep 20; echo "$(date -u +%T) HEARTBEAT load=$(cut -d' ' -f1-3 /proc/loadavg) chrome=$(pgrep -c chrome 2>/dev/null || true) ffmpeg=$(pgrep -fc ffmpeg 2>/dev/null || true) free_mb=$(free -m | awk '/Mem:/{print $7}') last: $(tail -c 200 "$FULL" | tr '\r\n' '  ' | tail -c 120)" >> "$LOG"; done ) &
+HB=$!
+timeout "${RENDER_TIMEOUT:-900}" npx remotion render src/index.ts "${COMP:-Long16x9}" "$OUT/video.mp4" --props="$PKG/${PROPS_FILE:-props-16x9.json}" --public-dir="$PKG" --concurrency="$(nproc)" --timeout=90000 --log=verbose "${FARGS[@]}" > "$FULL" 2>&1
+RC=$?
+kill "$HB" 2>/dev/null
+if [ "$RC" != 0 ]; then
+  log "RENDER_FAILED rc=$RC (124 = hit RENDER_TIMEOUT); last lines of the render output, then processes:"
+  tr '\r' '\n' < "$FULL" | tail -n 60 | tee -a "$LOG"
+  ps aux --sort=-%cpu | head -n 15 | cut -c1-200 | tee -a "$LOG"
+else
+  tr '\r' '\n' < "$FULL" | awk 'NR%40==0 || /rror/' | tail -n 40 | tee -a "$LOG"
+fi
 cd ..
 echo "STAGE render rc=$RC seconds=$(( $(date +%s) - t2 ))" | tee -a "$LOG"
 if [ "$RC" = 0 ]; then

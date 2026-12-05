@@ -21,6 +21,9 @@ try:
     sent = []
     if log.exists():
         s3.upload_file(str(log), "workflowdynamic", f"logs/{run}/run.log"); sent.append(f"logs/{run}/run.log")
+        full = log.parent / "render.full.log"
+        if full.exists():
+            s3.upload_file(str(full), "workflowdynamic", f"logs/{run}/render.full.log"); sent.append(f"logs/{run}/render.full.log")
     for o in outs:
         p = pathlib.Path(o)
         if p.exists() and p.stat().st_size > 0:
