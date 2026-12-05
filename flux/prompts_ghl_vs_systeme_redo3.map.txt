@@ -1,0 +1,2 @@
+photo_1.png f1-laptops
+photo_2.png f1-folders
