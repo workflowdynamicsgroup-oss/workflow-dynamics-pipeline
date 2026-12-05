@@ -4,13 +4,12 @@
   "defaults": {
     "gate_mode": "approve",
     "avatar_mode": "generated",
-    "disclosure_type": "unsponsored",
     "tone": "no-BS, verification-based",
     "wpm": 153,
     "wpm_measured": true,
     "apify": "keep",
     "helpers": "on",
-    "gen_video_cap": 4,
+    "gen_video_cap": 5,
     "wpm_note": "Chatterbox cloned voice measured 153 words per minute on the full GoHighLevel vs Systeme.io narration (616.6 s) on 2026-11-24, paragraph pauses included. The older 182 figure was a short test and is retired. Set video.wpm in the source file to override, and run retime.py on the real audio for exact timing.",
     "wpm_chatterbox": 153
   },
@@ -77,12 +76,16 @@
     "Whisper": "MIT",
     "Ditto": null
   },
-  "disclosure_strings": {
-    "unsponsored": "Some links here are affiliate links. I may earn a commission.",
-    "sponsored": "Sponsored video. Some links here are affiliate links. I may earn a commission.",
-    "free_access": "I got free access to review this. Some links here are affiliate links. I may earn a commission."
+  "disclosure": {
+    "on_screen_word": "Sponsored",
+    "first_seconds": 5,
+    "cta_word": "Sponsored",
+    "corner_tag_opacity": 0.35,
+    "description_first_line": "Paid links: the companies on this page pay us a commission for sign-ups through our links, at no extra cost to you.",
+    "description_link": "https://workflowdynamicsllc.com/affiliate-disclosure/"
   },
-  "corner_tag": "Affiliate links",
+  "synthetic_voice_notice": "The narration in this video is a cloned synthetic voice.",
+  "corner_tag": "Sponsored",
   "cta": {
     "verdict": "Start {product} with my link",
     "offer": "Use my link first",
@@ -105,13 +108,14 @@
     "overlay_cap": 12,
     "screenshot_cap": 6,
     "screen_rec_cap": 2,
-    "still_cap": 4,
+    "still_cap": 10,
     "screenshots_per_product": 3,
     "screen_rec_per_product": 1,
-    "gen_video_cap_max": 4,
+    "gen_video_cap_max": 5,
     "gen_fill_order": [
       "hook",
       "ending_backdrop",
+      "cta_backdrop",
       "cta_backdrop",
       "cta_backdrop"
     ],

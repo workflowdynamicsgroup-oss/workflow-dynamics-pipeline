@@ -50,7 +50,7 @@ def case(rule, severity=None):
 
 @case("R-DISC")
 def no_disclosure(src):
-    disc = CFG["disclosure_strings"]["unsponsored"]
+    disc = CFG["disclosure"]["on_screen_word"]
     for s in src["scenes"]:
         s["on_screen_text"] = [e for e in s["on_screen_text"] if e["text"] != disc]
 

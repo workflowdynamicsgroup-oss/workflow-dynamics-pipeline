@@ -31,7 +31,7 @@ while i < len(args):
 pkg, shots_p, caps_p, dur = pos[0], pos[1], pos[2], float(pos[3])
 shots = json.load(open(shots_p, encoding="utf-8"))
 caps = json.load(open(caps_p, encoding="utf-8"))
-DISCLOSURE = "Some links here are affiliate links. I may earn a commission."
+DISCLOSURE = "Sponsored"  # the fixed on-screen word, from config.json disclosure.on_screen_word
 
 overlays = json.load(open(opts["overlays"], encoding="utf-8")) if "overlays" in opts else {}
 compare = {}
@@ -52,6 +52,27 @@ def src_for(shot):
     if k == "broll":  return f"broll/{sid}.mp4"
     if k == "screen": return f"assets/{sid}.png"  # real page captures are screenshots
     return f"assets/{sid}.mp4"  # clip
+
+def disclosure_windows():
+    """Seconds where the on-screen disclosure shows: the opening, then each CTA button for as long as it is on screen."""
+    cfg_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "skills", "longform-vs-video-script", "config.json")
+    cfg = json.load(open(cfg_path, encoding="utf-8"))
+    wins = [[0, cfg["disclosure"]["first_seconds"]]]
+    if "source" not in opts or "timing" not in opts:
+        print("PROPS_WARN no --source/--timing: CTA disclosure windows not written", file=sys.stderr)
+        return wins
+    src_doc = json.load(open(opts["source"], encoding="utf-8"))
+    scenes = json.load(open(opts["timing"], encoding="utf-8"))["scenes"]
+    for sc in src_doc["scenes"]:
+        cta = sc.get("cta_button")
+        t = scenes.get(str(sc["id"]))
+        if not cta or not t:
+            continue
+        at = float(cta.get("at_s", 0))
+        start = t["end"] + at if at < 0 else t["start"] + at
+        dur = float(cta.get("dur_s", cfg["cta"]["duration_s"]))
+        wins.append([round(start, 3), round(start + dur, 3)])
+    return wins
 
 def avatar_segments(fmt):
     if "timing" not in opts or "blocks" not in opts:
@@ -76,6 +97,8 @@ def avatar_segments(fmt):
             segs.append(run)
     return segs
 
+DISCLOSURE_WINDOWS = disclosure_windows()
+
 def props(fmt):
     sh = []
     for s in shots:
@@ -94,8 +117,8 @@ def props(fmt):
     out = {
         "format": fmt, "fps": FPS, "durationSec": dur, "shots": sh,
         "captions": caps, "disclosure": DISCLOSURE,
-        "disclosureWindowsSec": [[0, 5], [max(0, dur - 5), dur]],
-        "cornerTag": "Affiliate links",
+        "disclosureWindowsSec": DISCLOSURE_WINDOWS,
+        "cornerTag": "Sponsored",
         "grade": "grade" in opts,
         "avatarBlocks": avatar_segments(fmt),
     }

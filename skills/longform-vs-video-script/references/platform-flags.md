@@ -18,4 +18,4 @@ Toggle ON for any video with an affiliate link. The on-screen disclosure does no
 
 ## Other upload items
 
-Title (first line of description is the exact disclosure string), chapters, end-screen placement in the quiet left and right thirds, tags.
+Title (first line of description is the fixed site disclosure sentence from config.json, with the affiliate disclosure link on the next line), chapters, end-screen placement in the quiet left and right thirds, tags.
