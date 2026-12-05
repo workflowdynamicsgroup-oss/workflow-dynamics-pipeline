@@ -239,7 +239,7 @@ const CtaLayer: React.FC<{buttons: {from: number; to: number; text: string}[]; v
         position: 'absolute',
         left: 0,
         right: 0,
-        bottom: vertical ? 790 : 360,
+        bottom: vertical ? 790 : 340,
         display: 'flex',
         justifyContent: 'center',
         transform: `scale(${pop})`,
