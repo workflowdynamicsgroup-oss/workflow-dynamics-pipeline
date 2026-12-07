@@ -3,7 +3,7 @@ Shot line format (from the script): [0:00-0:05] Shot 1a [GEN-VIDEO] (...)
 Stat blocks: Value:, Label:, Source: on the lines after the shot line.
 Usage: python3 pipeline/parse_script.py SCRIPT.md OUT_shots.json [--short]
 Fails on any missing stat source, unknown tag, or non-still shot over 5.0 s (B-roll over 8.0 s), or a still/stat outside 9-16 s.
-With --short (a 9:16 Short): a stat card runs 2-6 s and a GEN-STILL is rejected.
+With --short (a 9:16 Short): a stat card runs 2-6 s and a GEN-STILL runs 2-5 s.
 A stat block may carry: Bars: Label|value|display|win, Label|value|display  (exactly 2 items, at most one win).
 """
 import json, re, sys
@@ -33,7 +33,8 @@ for i, line in enumerate(lines):
     if kind not in ("still", "stat") and dur > cap:
         errors.append(f"{sid}: {dur}s {kind} shot is over {cap}.0 s")
     if SHORT and kind == "still":
-        errors.append(f"{sid}: GEN-STILL is not allowed in a Short")
+        if not (2 <= dur <= 5):
+            errors.append(f"{sid}: {dur}s GEN-STILL in a Short must be 2-5 s")
     elif SHORT and kind == "stat":
         if not (2 <= dur <= 6):
             errors.append(f"{sid}: {dur}s stat card in a Short must be 2-6 s")
@@ -41,7 +42,10 @@ for i, line in enumerate(lines):
         errors.append(f"{sid}: {dur}s still/stat must be 9-16 s")
     shot = {"id": sid, "startSec": start, "endSec": end, "kind": kind, "src": ""}
     if kind == "stat":
-        block = " ".join(lines[i+1:i+5])
+        blk, j = [], i + 1
+        while j < len(lines) and re.match(r"\s*(Value|Label|Source|Bars):", lines[j]):
+            blk.append(lines[j].strip()); j += 1
+        block = " ".join(blk)
         vals = dict(re.findall(r"(Value|Label|Source|Bars):\s*([^\n]+?)(?=\s+(?:Value|Label|Source|Bars):|$)", block))
         if not vals.get("Source"):
             errors.append(f"{sid}: stat has no source (block)")

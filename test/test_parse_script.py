@@ -45,10 +45,13 @@ def test_bars_without_source_fails():
     rc, out, _ = run(script, "--short")
     assert rc == 1 and "no source" in out
 
-def test_short_flag_rejects_gen_still():
-    script = "[0:00-0:10] Shot S1a [GEN-STILL] (concept art)\n"
-    rc, out, _ = run(script, "--short")
-    assert rc == 1 and "GEN-STILL" in out
+def test_short_flag_allows_gen_still_2_to_5s():
+    rc, out, _ = run("[0:00-0:03] Shot S1a [GEN-STILL] (concept picture)\n", "--short")
+    assert rc == 0 and "SCRIPT_OK" in out
+
+def test_short_flag_rejects_gen_still_over_5s():
+    rc, out, _ = run("[0:00-0:10] Shot S1a [GEN-STILL] (concept picture)\n", "--short")
+    assert rc == 1 and "2-5 s" in out
 
 def test_existing_long_script_still_ok():
     script = """
