@@ -23,7 +23,7 @@ norm = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
 script = [t for t in open(narr, encoding="utf-8").read().split() if norm(t)]
 # the voice spells names for sound; the captions already show them
 txt = " ".join(script)
-txt = re.sub(r"Go High Level", "GoHighLevel", txt); txt = re.sub(r"Sistem dot I O", "Systeme.io", txt)
+txt = re.sub(r"Go High Level", "GoHighLevel", txt); txt = re.sub(r"Sist(?:em|eme) dot I O", "Systeme.io", txt, flags=re.I)
 script = txt.split()
 sn, wn = [norm(t) for t in script], [norm(w["word"]) for w in merged]
 sm = difflib.SequenceMatcher(None, sn, wn, autojunk=False)

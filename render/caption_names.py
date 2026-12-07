@@ -6,7 +6,7 @@ the last end. Punctuation after the last word is kept. Prints how many of each w
 """
 import json, re, sys
 
-MAP = [(["go", "high", "level"], "GoHighLevel"), (["sistem", "dot", "i", "o"], "Systeme.io")]
+MAP = [(["go", "high", "level"], "GoHighLevel"), (["sistem", "dot", "i", "o"], "Systeme.io"), (["system", "dot", "i", "o"], "Systeme.io")]
 
 def norm(w):
     return re.sub(r"[^a-z]", "", w.lower())

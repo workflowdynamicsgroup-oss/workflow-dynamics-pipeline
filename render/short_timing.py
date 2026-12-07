@@ -24,10 +24,10 @@ for i, p in enumerate(paras):
     for w in p.split():
         n = norm(w)
         if n: stoks.append(n); owner.append(i)
-# the voice spells the product name "Sistem dot I O"; Whisper writes "system" and ".io"
+# the narration spells the product name "System dot I O" (or the older "Sistem dot I O"); Whisper writes "system" and ".io"
 i, st2, ow2 = 0, [], []
 while i < len(stoks):
-    if stoks[i:i + 4] == ["sistem", "dot", "i", "o"]:
+    if stoks[i:i + 4] in (["sistem", "dot", "i", "o"], ["system", "dot", "i", "o"]):
         st2 += ["system", "io"]; ow2 += [owner[i], owner[i]]; i += 4
     else:
         st2.append(stoks[i]); ow2.append(owner[i]); i += 1
