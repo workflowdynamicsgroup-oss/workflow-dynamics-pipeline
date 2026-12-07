@@ -4,7 +4,7 @@ Run render/caption_names.py first (GoHighLevel). This script then
   1. joins a token that starts with ".", "," or "-" onto the word before it ("67" ".5" -> "67.5", "40" ",000" -> "40,000", "side" "-by" -> "side-by"),
   2. writes the product name as Systeme.io ("system.io" -> "Systeme.io"),
   3. where Whisper put a different word in the place of one script word (cents for sends), shows the script word,
-     only when the two words look alike (ratio 0.6 or more); digits for spelled-out numbers stay as Whisper wrote them.
+     when the two words look alike (ratio 0.6 or more) or when it is the only word in its replaced block ("Tight" for "Type"); digits for spelled-out numbers stay as Whisper wrote them.
 Timing is never changed. Prints each correction so it can be read.
 """
 import difflib, json, re, sys
@@ -46,7 +46,7 @@ for tag, a0, a1, b0, b1 in sm.get_opcodes():
     elif tag == "replace" and (a1 - a0) == (b1 - b0):
         for k in range(a1 - a0):
             s, w = script[a0 + k], merged[b0 + k]
-            if difflib.SequenceMatcher(None, norm(s), norm(w["word"])).ratio() >= 0.6 and not any(c.isdigit() for c in w["word"]):
+            if (difflib.SequenceMatcher(None, norm(s), norm(w["word"])).ratio() >= 0.6 or (a1 - a0 == 1 and norm(s).isalpha() and norm(w["word"]).isalpha())) and not any(c.isdigit() for c in w["word"]):
                 tail = re.search(r"[^\w]*$", w["word"]).group(0)
                 fixes.append((w["word"], re.sub(r"[^\w]+$", "", s) + tail)); w["word"] = fixes[-1][1]
 final = []
