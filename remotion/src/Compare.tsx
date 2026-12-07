@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig} from 'remotion';
-import {StatProps} from './types';
+import {BarItem, StatProps} from './types';
 
 const BG = '#F4F7FB';
 const INK = '#0B1F3A';
@@ -80,6 +80,55 @@ export const CompareCard: React.FC<{stat: StatProps; vertical: boolean}> = ({sta
         </div>
       ))}
       <div style={{position: 'absolute', left: 0, right: 0, bottom: 300, textAlign: 'center', fontSize: 24, opacity: 0.7}}>{stat.source}</div>
+    </AbsoluteFill>
+  );
+};
+
+// Count-up text: "$97" counts 0 to 97 and settles on the exact display string.
+const countUp = (display: string, progress: number): string => {
+  const m = display.match(/^(\D*)([\d,]+(?:\.\d+)?)(\D*)$/);
+  if (!m) return display;
+  const target = parseFloat(m[2].replace(/,/g, ''));
+  const decimals = m[2].includes('.') ? m[2].split('.')[1].length : 0;
+  const shown = progress >= 1 ? target : target * progress;
+  const body = decimals ? shown.toFixed(decimals) : Math.round(shown).toString();
+  return progress >= 1 ? display : m[1] + (m[2].includes(',') ? Number(body).toLocaleString('en-US') : body) + m[3];
+};
+
+// Head-to-head bars (exactly two) for a 9:16 Short. Content stays between y=850 and y=1170 and 65 px from both sides,
+// which clears the avatar corner (y 380-542), a two-line caption band (top 640) and the disclosure line (about y=1180).
+export const VersusCard: React.FC<{stat: StatProps}> = ({stat}) => {
+  const frame = useCurrentFrame();
+  const {fps, durationInFrames} = useVideoConfig();
+  const bars = stat.bars ?? [];
+  const max = Math.max(...bars.map((b) => b.value), 1);
+  const grow = Math.min(Math.round(fps * 0.9), Math.max(1, Math.floor(durationInFrames * 0.6)));
+  const progress = interpolate(frame, [4, 4 + grow], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const popStart = 4 + grow;
+  const pop = interpolate(frame, [popStart, popStart + 6, popStart + 12], [1, 1.07, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const rowH = 104;
+  const barColor = (b: BarItem) => (b.win ? BLUE : '#9FB0C8');
+  return (
+    <AbsoluteFill style={{backgroundColor: BG, color: INK, fontFamily: 'Arial, sans-serif'}}>
+      <div style={{position: 'absolute', top: 850, left: 65, right: 65, height: 320}}>
+        <div style={{fontSize: 40, fontWeight: 800, opacity: 0.85}}>{stat.label}</div>
+        <div style={{fontSize: 24, opacity: 0.7, marginBottom: 14}}>{stat.source}</div>
+        {bars.map((b, i) => {
+          const widthPct = (b.value / max) * 100 * progress;
+          const isWin = b.win && progress >= 1;
+          return (
+            <div key={i} style={{height: rowH, display: 'flex', flexDirection: 'column', justifyContent: 'center', transform: isWin ? `scale(${pop})` : undefined, transformOrigin: 'left center'}}>
+              <div style={{display: 'flex', justifyContent: 'space-between', fontSize: 32, fontWeight: 700, marginBottom: 8}}>
+                <span>{b.label}</span>
+                <span style={{fontSize: 44, fontWeight: 900, color: b.win ? BLUE : INK}}>{countUp(b.display, progress)}</span>
+              </div>
+              <div style={{height: 26, borderRadius: 13, backgroundColor: '#DCE4F0', overflow: 'hidden'}}>
+                <div style={{width: `${widthPct}%`, height: '100%', borderRadius: 13, backgroundColor: barColor(b)}} />
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </AbsoluteFill>
   );
 };

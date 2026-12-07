@@ -60,3 +60,8 @@ def test_existing_long_script_still_ok():
     """
     rc, out, _ = run(script)
     assert rc == 0 and "SCRIPT_OK" in out
+
+def test_three_bars_fail():
+    script = STAT3 + "Bars: A|1|$1, B|2|$2, C|3|$3\n"
+    rc, out, _ = run(script, "--short")
+    assert rc == 1 and "exactly 2" in out

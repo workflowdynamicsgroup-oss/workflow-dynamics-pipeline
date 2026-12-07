@@ -1,0 +1,6 @@
+{"format":"9x16","fps":25,"durationSec":3,
+ "shots":[{"id":"S1a","startSec":0,"endSec":3,"kind":"stat","src":"",
+  "stat":{"value":"$97 vs $147","label":"Monthly plan","source":"vendor pricing pages, read 2026-12-07",
+   "bars":[{"label":"GoHighLevel","value":97,"display":"$97","win":true},{"label":"ClickFunnels","value":147,"display":"$147","win":false}]}}],
+ "captions":[{"word":"Ninety","startMs":200,"endMs":500},{"word":"seven","startMs":500,"endMs":800},{"word":"versus","startMs":800,"endMs":1100},{"word":"one","startMs":1100,"endMs":1300}],
+ "disclosure":"Affiliate links.","disclosureWindowsSec":[[0,3]],"cornerTag":"Affiliate links"}

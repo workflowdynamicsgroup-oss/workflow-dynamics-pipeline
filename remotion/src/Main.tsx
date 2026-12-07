@@ -12,7 +12,7 @@ import {
 } from 'remotion';
 import {ShotProps, VideoProps} from './types';
 import {Captions} from './Captions';
-import {CompareCard, StatCard} from './Compare';
+import {CompareCard, StatCard, VersusCard} from './Compare';
 import {Avatar} from './Avatar';
 
 const toFrame = (sec: number, fps: number) => Math.round(sec * fps);
@@ -77,6 +77,9 @@ const Shot: React.FC<{shot: ShotProps; format: string; grade?: boolean}> = ({sho
         </AbsoluteFill>
       );
     case 'stat':
+      if (shot.stat?.bars && format === '9x16') {
+        return <VersusCard stat={shot.stat} />;
+      }
       if (shot.stat?.compare) {
         return <CompareCard stat={shot.stat} vertical={format === '9x16'} />;
       }

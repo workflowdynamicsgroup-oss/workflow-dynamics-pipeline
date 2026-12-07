@@ -11,11 +11,14 @@ export type Compare = {
   rows: CompareRow[];
 };
 
+export type BarItem = {label: string; value: number; display: string; win: boolean};
+
 export type StatProps = {
   value: string;
   label: string;
   source: string;
   compare?: Compare;
+  bars?: BarItem[]; // head-to-head bars for a Short (VersusCard)
 };
 
 export type ShotProps = {
