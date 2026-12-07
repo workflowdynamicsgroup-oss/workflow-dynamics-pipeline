@@ -1,8 +1,10 @@
 """Parse a package script into shots.json and stat/B-roll lists.
 Shot line format (from the script): [0:00-0:05] Shot 1a [GEN-VIDEO] (...)
 Stat blocks: Value:, Label:, Source: on the lines after the shot line.
-Usage: python3 pipeline/parse_script.py SCRIPT.md OUT_shots.json
+Usage: python3 pipeline/parse_script.py SCRIPT.md OUT_shots.json [--short]
 Fails on any missing stat source, unknown tag, or non-still shot over 5.0 s (B-roll over 8.0 s), or a still/stat outside 9-16 s.
+With --short (a 9:16 Short): a stat card runs 2-6 s and a GEN-STILL is rejected.
+A stat block may carry: Bars: Label|value|display|win, Label|value|display  (2-3 items, at most one win).
 """
 import json, re, sys
 
@@ -12,7 +14,9 @@ LINE = re.compile(r"^\[(\d+):(\d\d)-(\d+):(\d\d)\]\s+Shot\s+(\w+)\s+\[([A-Z\- ]+
 
 def secs(m, s): return int(m) * 60 + int(s)
 
-script, out = sys.argv[1:3]
+args = [a for a in sys.argv[1:] if a != "--short"]
+SHORT = "--short" in sys.argv[1:]
+script, out = args[:2]
 lines = open(script, encoding="utf-8").read().splitlines()
 shots, errors = [], []
 for i, line in enumerate(lines):
@@ -28,15 +32,34 @@ for i, line in enumerate(lines):
     cap = 10 if kind in ("broll", "screen", "clip") else 5  # B-roll and real captures run 2-10 s; Wan clips and logos stay 5 s or less
     if kind not in ("still", "stat") and dur > cap:
         errors.append(f"{sid}: {dur}s {kind} shot is over {cap}.0 s")
-    if kind in ("still", "stat") and not (9 <= dur <= 16):
+    if SHORT and kind == "still":
+        errors.append(f"{sid}: GEN-STILL is not allowed in a Short")
+    elif SHORT and kind == "stat":
+        if not (2 <= dur <= 6):
+            errors.append(f"{sid}: {dur}s stat card in a Short must be 2-6 s")
+    elif kind in ("still", "stat") and not (9 <= dur <= 16):
         errors.append(f"{sid}: {dur}s still/stat must be 9-16 s")
     shot = {"id": sid, "startSec": start, "endSec": end, "kind": kind, "src": ""}
     if kind == "stat":
-        block = " ".join(lines[i+1:i+4])
-        vals = dict(re.findall(r"(Value|Label|Source):\s*([^\n]+?)(?=\s+(?:Value|Label|Source):|$)", block))
+        block = " ".join(lines[i+1:i+5])
+        vals = dict(re.findall(r"(Value|Label|Source|Bars):\s*([^\n]+?)(?=\s+(?:Value|Label|Source|Bars):|$)", block))
         if not vals.get("Source"):
             errors.append(f"{sid}: stat has no source (block)")
         shot["stat"] = {"value": vals.get("Value", ""), "label": vals.get("Label", ""), "source": vals.get("Source", "")}
+        if vals.get("Bars"):
+            bars = []
+            for item in vals["Bars"].split(","):
+                parts = [x.strip() for x in item.split("|")]
+                if len(parts) < 3:
+                    errors.append(f"{sid}: bad Bars item '{item.strip()}'"); continue
+                try:
+                    num = float(parts[1])
+                except ValueError:
+                    errors.append(f"{sid}: Bars value '{parts[1]}' is not a number"); continue
+                bars.append({"label": parts[0], "value": num, "display": parts[2], "win": len(parts) > 3 and parts[3] == "win"})
+            if not 2 <= len(bars) <= 3 or sum(b["win"] for b in bars) > 1:
+                errors.append(f"{sid}: Bars needs 2-3 items and at most one win")
+            shot["stat"]["bars"] = bars
     shots.append(shot)
 
 if errors:
