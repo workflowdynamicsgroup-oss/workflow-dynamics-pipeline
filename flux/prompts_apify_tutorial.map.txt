@@ -1,0 +1,6 @@
+photo_1.png setup_1-1
+photo_2.png setup_2-1
+photo_3.png step3_b-1
+photo_4.png step4_b-1
+photo_5.png held_5-1
+photo_6.png recap_2-1
