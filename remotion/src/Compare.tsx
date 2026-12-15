@@ -8,7 +8,7 @@ const BLUE = '#1E6BFF';
 
 export const StatCard: React.FC<{stat: StatProps}> = ({stat}) => (
   <AbsoluteFill style={{backgroundColor: BG, color: INK, fontFamily: 'Arial, sans-serif', justifyContent: 'center', alignItems: 'center', padding: 80, textAlign: 'center'}}>
-    <div style={{fontSize: 160, fontWeight: 900, color: BLUE}}>{stat.value}</div>
+    <div style={{fontSize: stat.value.length > 14 ? 112 : 160, fontWeight: 900, color: BLUE, whiteSpace: 'nowrap'}}>{stat.value}</div>
     <div style={{fontSize: 52, marginTop: 20}}>{stat.label}</div>
     <div style={{fontSize: 26, marginTop: 40, opacity: 0.7}}>{stat.source}</div>
   </AbsoluteFill>
