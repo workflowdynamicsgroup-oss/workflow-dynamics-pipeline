@@ -3,7 +3,7 @@
 # Env: RUN_NAME (required), PKG_PREFIX (R2 folder holding the props file, narration.wav, every avatar-block*.webm, manifest.json; required),
 #   PROPS_FILE (default props-16x9.json; props-9x16.json for a Short, with COMP=Short9x16),
 #   FRAMES (optional, for example 0-499 for a 20 s test at 25 fps; empty = full video), COMP (default Long16x9),
-#   WATCHDOG (default 2400 s), HOLD (default 60 s), secrets RUN_POD_API_KEY, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_ENDPOINT.
+#   CONC (render tabs, default nproc), WATCHDOG (default 2400 s), HOLD (default 60 s), secrets RUN_POD_API_KEY, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_ENDPOINT.
 # Local simulation: SIM_SRC=<dir mirroring R2 keys> SIM=1 skips the self-delete, the boto3 install and the browser download check.
 # Output (uploaded to R2 outputs/<run>/): video.mp4.
 set -uo pipefail
@@ -107,8 +107,9 @@ fi
 log "SETUP_DONE seconds=$(( $(date +%s) - t1 ))"
 # --- render
 t2=$(date +%s)
+export NO_PROXY="localhost,127.0.0.1,::1${NO_PROXY:+,$NO_PROXY}" no_proxy="localhost,127.0.0.1,::1${no_proxy:+,$no_proxy}"; log "PROXY_ENV http=${HTTP_PROXY:-${http_proxy:-none}} bundle_start $(date +%T) public_mb=$(du -sm "$PKG" | cut -f1) disk_free_gb=$(df -BG --output=avail /root | tail -1 | tr -dc 0-9)"
 FARGS=(); [ -n "${FRAMES:-}" ] && FARGS=(--frames="$FRAMES")
-npx remotion render src/index.ts "${COMP:-Long16x9}" "$OUT/video.mp4" --props="$PKG/${PROPS_FILE:-props-16x9.json}" --public-dir="$PKG" --concurrency="$(nproc)" "${FARGS[@]}" 2>&1 | tr '\r' '\n' | awk 'NR%40==0 || /rror/' | tail -n 60 | tee -a "$LOG"
+npx remotion render src/index.ts "${COMP:-Long16x9}" "$OUT/video.mp4" --props="$PKG/${PROPS_FILE:-props-16x9.json}" --public-dir="$PKG" --concurrency="${CONC:-$(nproc)}" "${FARGS[@]}" 2>&1 | tr '\r' '\n' | awk 'NR<=15 || NR%40==0 || /rror|imeout|esponse/' | tail -n 60 | tee -a "$LOG"
 RC=${PIPESTATUS[0]}
 cd ..
 echo "STAGE render rc=$RC seconds=$(( $(date +%s) - t2 ))" | tee -a "$LOG"
