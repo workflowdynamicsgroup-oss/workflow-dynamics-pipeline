@@ -1,0 +1,12 @@
+1	c1-1	3d-render
+2	c1-3	isometric-glow
+3	c2-1	3d-render
+4	c2-2	circuit-macro
+5	c2-3	3d-render
+6	c2-4	isometric-glow
+7	c2-5	isometric-glow
+8	c3-1	3d-render
+9	c3-3	circuit-macro
+10	c4-1	3d-render
+11	c4-2	circuit-macro
+12	c4-5	isometric-glow
