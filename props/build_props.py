@@ -82,6 +82,8 @@ def props(fmt):
         item = {"id": s["id"], "startSec": s["startSec"], "endSec": s["endSec"], "kind": s["kind"], "src": src_for(s)}
         if "stat" in s:
             item["stat"] = dict(s["stat"])
+            bd = item["stat"].pop("backdrop", None)
+            if bd: item["stat"]["bg"] = f"stills/{bd}.png"  # chart sits on this still (Compare.tsx Frame); the package must carry the file
             cmp_ = compare.get((s["stat"]["value"].strip(), s["stat"]["label"].strip()))
             if cmp_:
                 item["stat"]["compare"] = cmp_

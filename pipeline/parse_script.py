@@ -4,6 +4,7 @@ Stat blocks: Value:, Label:, Source: on the lines after the shot line.
 Usage: python3 pipeline/parse_script.py SCRIPT.md OUT_shots.json [--short]
 Fails on any missing stat source, unknown tag, or non-still shot over 5.0 s (B-roll over 8.0 s), or a still/stat outside 9-16 s.
 With --short (a 9:16 Short): a stat card runs 2-6 s and a GEN-STILL runs 2-5 s.
+A stat block may carry: Backdrop: <GEN-STILL shot id> (that still fills the frame, dimmed, behind the chart).
 A stat block may carry: Bars: Label|value|display|win, Label|value|display  (exactly 2 items, at most one win).
 """
 import json, re, sys
@@ -43,13 +44,18 @@ for i, line in enumerate(lines):
     shot = {"id": sid, "startSec": start, "endSec": end, "kind": kind, "src": ""}
     if kind == "stat":
         blk, j = [], i + 1
-        while j < len(lines) and re.match(r"\s*(Value|Label|Source|Bars):", lines[j]):
+        while j < len(lines) and re.match(r"\s*(Value|Label|Source|Bars|Backdrop):", lines[j]):
             blk.append(lines[j].strip()); j += 1
         block = " ".join(blk)
-        vals = dict(re.findall(r"(Value|Label|Source|Bars):\s*([^\n]+?)(?=\s+(?:Value|Label|Source|Bars):|$)", block))
+        vals = dict(re.findall(r"(Value|Label|Source|Bars|Backdrop):\s*([^\n]+?)(?=\s+(?:Value|Label|Source|Bars|Backdrop):|$)", block))
         if not vals.get("Source"):
             errors.append(f"{sid}: stat has no source (block)")
         shot["stat"] = {"value": vals.get("Value", ""), "label": vals.get("Label", ""), "source": vals.get("Source", "")}
+        if vals.get("Backdrop"):
+            bd = vals["Backdrop"].strip()
+            if not any(x["id"] == bd and x["kind"] == "still" for x in shots) and not re.search(r"Shot\s+" + re.escape(bd) + r"\s*\[GEN-STILL\]", "\n".join(lines)):
+                errors.append(f"{sid}: Backdrop '{bd}' is not a GEN-STILL shot in this script")
+            shot["stat"]["backdrop"] = bd
         if vals.get("Bars"):
             bars = []
             for item in vals["Bars"].split(","):

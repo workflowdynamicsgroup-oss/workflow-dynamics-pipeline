@@ -44,7 +44,7 @@ for raw in text.splitlines():
         cur["shots"].append(shot); continue
     if shot is not None and line:
         k, _, v = line.partition(":")
-        if k in ("Value", "Label", "Source", "Bars"):
+        if k in ("Value", "Label", "Source", "Bars", "Backdrop"):
             shot["block"].append(line)
         elif k in ("NOUN", "SCREEN-AGE", "ON-SCREEN TEXT"):
             shot["extra"][k] = v.strip()

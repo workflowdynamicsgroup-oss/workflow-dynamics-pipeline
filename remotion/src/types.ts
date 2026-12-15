@@ -18,6 +18,7 @@ export type StatProps = {
   label: string;
   source: string;
   compare?: Compare;
+  bg?: string; // public path of a still shown dimmed behind the chart (set from the script's Backdrop line)
   bars?: BarItem[]; // head-to-head bars for a Short (VersusCard)
 };
 
