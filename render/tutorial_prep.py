@@ -3,7 +3,7 @@
       writes OUT_DIR/shots-base.json (every shot, unique id <scene>-<n>, script window), flux/ltx prompt files, broll terms.
   python3 render/tutorial_prep.py package SOURCE.json WORK_DIR OUT_DIR   (after voice, timing, keys)
       WORK_DIR holds shots-base.json, timing.json (render/short_timing.py), keys.json {shot id: R2 key}, durs.json {R2 key: sec},
-      voice/captions.json, voice/dry.wav; writes OUT_DIR/props-16x9.json, manifest.json.
+      voice/captions-fixed.json, voice/dry.wav, optional slices.json (avatar windows [{n,start,end}], one webm per slice); writes OUT_DIR/props-16x9.json, manifest.json.
 Shot windows are the script's windows moved onto the real scene times: a scene's shots keep their share of the scene length.
 """
 import json, os, subprocess, sys
@@ -57,7 +57,7 @@ else:
     if problems: print("PKG_FAIL"); [print(" -", p) for p in problems]; sys.exit(1)
     caps = J("voice/captions-fixed.json")
     props = {"format": "16x9", "fps": 25, "durationSec": dur, "shots": out_shots, "captions": caps, "disclosure": "Some links here are affiliate links. I may earn a commission.",
-             "disclosureWindowsSec": [[0, 5], [max(0, dur - 5), dur]], "cornerTag": "Affiliate links", "grade": False, "avatarBlocks": [], "narrationSrc": "narration/narration.wav"}
+             "disclosureWindowsSec": [[0, 5], [max(0, dur - 5), dur]], "cornerTag": "Affiliate links", "grade": False, "avatarBlocks": ([{"src": f"avatar/avatar-block{b['n']}.webm", "startSec": b["start"], "endSec": b["end"]} for b in J("slices.json")] if os.path.exists(os.path.join(work, "slices.json")) else []), "narrationSrc": "narration/narration.wav"}
     json.dump(props, open(f"{out}/props-16x9.json", "w"), indent=1, ensure_ascii=False)
     json.dump(manifest, open(f"{out}/manifest.json", "w"), indent=1)
     print(f"PKG_OK shots={len(out_shots)} files={len(manifest)} dur={dur:.2f}")
