@@ -17,22 +17,31 @@ import {Avatar} from './Avatar';
 
 const toFrame = (sec: number, fps: number) => Math.round(sec * fps);
 
-// Slow push-in on stills (the direction is a fixed zoom-in for now).
-const Still: React.FC<{src: string}> = ({src}) => {
+// Slow push (Ken Burns) on stills, charts and real picture captures. The direction alternates by shot id so
+// neighbours do not move the same way: zoom in or zoom out, with a small drift left or right. Wrapped content
+// is never cropped by the zoom because the wrapper scales the whole shot from its centre.
+const hashId = (id: string) => Array.from(id).reduce((a, c) => a + c.charCodeAt(0), 0);
+const Push: React.FC<{id: string; amount?: number; children: React.ReactNode}> = ({id, amount = 0.1, children}) => {
   const frame = useCurrentFrame();
   const {durationInFrames} = useVideoConfig();
-  const scale = interpolate(frame, [0, durationInFrames], [1, 1.08], {
-    extrapolateRight: 'clamp',
-  });
+  const h = hashId(id);
+  const zoomIn = h % 2 === 0;
+  const drift = (h % 3 === 0 ? -1 : h % 3 === 1 ? 1 : 0) * 1.5;
+  const t = interpolate(frame, [0, durationInFrames], [0, 1], {extrapolateRight: 'clamp'});
+  const scale = zoomIn ? 1 + amount * t : 1 + amount * (1 - t);
+  const tx = drift * (t - 0.5);
   return (
     <AbsoluteFill style={{overflow: 'hidden'}}>
-      <Img
-        src={staticFile(src)}
-        style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${scale})`}}
-      />
+      <AbsoluteFill style={{transform: `translateX(${tx}%) scale(${scale})`}}>{children}</AbsoluteFill>
     </AbsoluteFill>
   );
 };
+
+const Still: React.FC<{src: string; id: string}> = ({src, id}) => (
+  <Push id={id} amount={0.12}>
+    <Img src={staticFile(src)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+  </Push>
+);
 
 // Light blue grade over generated and stock clips so a mixed set reads as one look: a hue tint plus a navy lift
 // that turns pure black into deep blue. Real product captures are never graded.
@@ -54,21 +63,25 @@ const Shot: React.FC<{shot: ShotProps; format: string; grade?: boolean}> = ({sho
         </AbsoluteFill>
       );
     case 'still':
-      return <Still src={shot.src} />;
+      return <Still src={shot.src} id={shot.id} />;
     case 'picture':
       return (
-        <AbsoluteFill style={{backgroundColor: '#F4F7FB', padding: 120}}>
-          <Img src={staticFile(shot.src)} style={{width: '100%', height: '100%', objectFit: 'contain'}} />
-        </AbsoluteFill>
+        <Push id={shot.id} amount={0.08}>
+          <AbsoluteFill style={{backgroundColor: '#F4F7FB', padding: 120}}>
+            <Img src={staticFile(shot.src)} style={{width: '100%', height: '100%', objectFit: 'contain'}} />
+          </AbsoluteFill>
+        </Push>
       );
     case 'screen':
     case 'clip':
       if (/\.(png|jpe?g)$/i.test(shot.src)) {
         // a real page capture is a picture: show it whole on a dark backdrop
         return (
-          <AbsoluteFill style={{backgroundColor: '#0B1F3A'}}>
-            <Img src={staticFile(shot.src)} style={{width: '100%', height: '100%', objectFit: 'contain'}} />
-          </AbsoluteFill>
+          <Push id={shot.id} amount={0.08}>
+            <AbsoluteFill style={{backgroundColor: '#0B1F3A'}}>
+              <Img src={staticFile(shot.src)} style={{width: '100%', height: '100%', objectFit: 'contain'}} />
+            </AbsoluteFill>
+          </Push>
         );
       }
       return (
@@ -78,12 +91,12 @@ const Shot: React.FC<{shot: ShotProps; format: string; grade?: boolean}> = ({sho
       );
     case 'stat':
       if (shot.stat?.bars && format === '9x16') {
-        return <VersusCard stat={shot.stat} />;
+        return <Push id={shot.id} amount={0.06}><VersusCard stat={shot.stat} /></Push>;
       }
       if (shot.stat?.compare) {
-        return <CompareCard stat={shot.stat} vertical={format === '9x16'} />;
+        return <Push id={shot.id} amount={0.06}><CompareCard stat={shot.stat} vertical={format === '9x16'} /></Push>;
       }
-      return shot.stat ? <StatCard stat={shot.stat} /> : null;
+      return shot.stat ? <Push id={shot.id} amount={0.06}><StatCard stat={shot.stat} /></Push> : null;
     default:
       return null;
   }
