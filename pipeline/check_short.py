@@ -63,8 +63,12 @@ for sc, sh in all_shots:
             errors.append(f"{sid}: abstract shot in Scene 1")
     elif tag in GEN and noun not in sc["line"].lower():
         errors.append(f"{sid}: noun '{noun}' is not in the scene's LINE")
-    if tag in ("B-ROLL", "GEN-VIDEO", "GEN-STILL") and sh["dur"] > 3 and tag != "GEN-VIDEO":
-        errors.append(f"{sid}: generated or stock shot over 3 s")
+    if tag == "B-ROLL" and sh["dur"] > 3:
+        errors.append(f"{sid}: stock shot over 3 s")
+    if tag == "GEN-STILL" and sh["dur"] > 5:
+        errors.append(f"{sid}: still over 5 s")
+    if tag == "B-ROLL" and sc["n"] in (1, 2):
+        errors.append(f"{sid}: B-roll in Scene {sc['n']}, the opening must be a generated clip, a still or a chart")
     if tag in GEN:
         if UI_WORDS.search(sh["desc"]):
             errors.append(f"{sid}: generated or stock description names interface ({UI_WORDS.search(sh['desc']).group(0)})")
@@ -73,8 +77,6 @@ for sc, sh in all_shots:
                 errors.append(f"{sid}: generated or stock description names a product ({p})")
         if re.search(r"\b(inside|you click|click on)\b", sc["line"], re.I):
             errors.append(f"{sid}: generated shot in a scene whose LINE says inside or click")
-    if sc["n"] == 1 and tag in ("B-ROLL", "GEN-VIDEO"):
-        errors.append(f"{sid}: Scene 1 must open on a stat card, a real capture or a concept picture, not {tag}")
     if tag == "STAT":
         for n in re.findall(r"\$?\d[\d,.]*", " ".join(sh["block"])):
             if n.strip(".,") not in facts:
@@ -89,10 +91,14 @@ if abstract > 1:
 count = lambda t: sum(1 for _, sh in all_shots if sh["tag"] == t)
 if count("GEN-VIDEO") > 2:
     errors.append(f"{count('GEN-VIDEO')} GEN-VIDEO shots, at most 2")
-if count("ASSET-SHOT") > 2:
-    errors.append(f"{count('ASSET-SHOT')} ASSET-SHOT shots, at most 2")
-if not 1 <= count("STAT") <= 3:
-    errors.append(f"{count('STAT')} STAT cards, need 1 to 3")
+if count("ASSET-SHOT") > 4:
+    errors.append(f"{count('ASSET-SHOT')} ASSET-SHOT shots, at most 4")
+if count("B-ROLL") > 2:
+    errors.append(f"{count('B-ROLL')} B-ROLL shots, at most 2 (3 only with Brody's yes)")
+if count("GEN-STILL") < 5:
+    errors.append(f"{count('GEN-STILL')} GEN-STILL pictures, at least 5")
+if not 2 <= count("STAT") <= 4:
+    errors.append(f"{count('STAT')} STAT cards, need 2 to 4")
 
 last = scenes[-1]["line"] if scenes else ""
 if re.search(r"click (below|the link)", last, re.I):

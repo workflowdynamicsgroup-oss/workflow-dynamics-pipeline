@@ -139,7 +139,7 @@ export const CompareCard: React.FC<{stat: StatProps; vertical: boolean}> = ({sta
   );
 };
 
-// Head-to-head bars (exactly two) for a 9:16 Short. Content stays between y=850 and y=1170 and 65 px from both sides,
+// Bars (two to five rows, a price ladder or a head-to-head) for a 9:16 Short. Content stays between y=850 and y=1170 and 65 px from both sides,
 // which clears the avatar corner (y 380-542), a two-line caption band (top 640) and the disclosure line (about y=1180).
 export const VersusCard: React.FC<{stat: StatProps}> = ({stat}) => {
   const frame = useCurrentFrame();
@@ -150,12 +150,17 @@ export const VersusCard: React.FC<{stat: StatProps}> = ({stat}) => {
   const progress = interpolate(frame, [4, 4 + grow], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const popStart = 4 + grow;
   const pop = interpolate(frame, [popStart, popStart + 6, popStart + 12], [1, 1.07, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
-  const rowH = 104;
+  const n = Math.max(bars.length, 1);
+  const rowH = Math.min(104, Math.floor(290 / n));
+  const compact = n > 2;
+  const nameSize = compact ? 28 : 32;
+  const numSize = compact ? 38 : 44;
+  const barH = compact ? 20 : 26;
   const t = themeOf(stat);
   const barColor = (b: BarItem) => (b.win ? t.win : t.loser);
   return (
     <Frame stat={stat}>
-      <div style={{position: 'absolute', top: 850, left: 65, right: 65, height: 320}}>
+      <div style={{position: 'absolute', top: 850, left: 65, right: 65, height: 400}}>
         <div style={{fontSize: 40, fontWeight: 800, opacity: 0.85}}>{stat.label}</div>
         <div style={{fontSize: 24, opacity: 0.7, marginBottom: 14}}>{stat.source}</div>
         {bars.map((b, i) => {
@@ -163,12 +168,12 @@ export const VersusCard: React.FC<{stat: StatProps}> = ({stat}) => {
           const isWin = b.win && progress >= 1;
           return (
             <div key={i} style={{height: rowH, display: 'flex', flexDirection: 'column', justifyContent: 'center', transform: isWin ? `scale(${pop})` : undefined, transformOrigin: 'left center'}}>
-              <div style={{display: 'flex', justifyContent: 'space-between', fontSize: 32, fontWeight: 700, marginBottom: 8}}>
+              <div style={{display: 'flex', justifyContent: 'space-between', fontSize: nameSize, fontWeight: 700, marginBottom: compact ? 4 : 8}}>
                 <span>{b.label}</span>
-                <span style={{fontSize: 44, fontWeight: 900, color: b.win ? t.win : t.ink}}>{countUp(b.display, progress)}</span>
+                <span style={{fontSize: numSize, fontWeight: 900, color: b.win ? t.win : t.ink}}>{countUp(b.display, progress)}</span>
               </div>
-              <div style={{height: 26, borderRadius: 13, backgroundColor: t.track, overflow: 'hidden'}}>
-                <div style={{width: `${widthPct}%`, height: '100%', borderRadius: 13, backgroundColor: barColor(b), boxShadow: b.win && progress >= 1 && stat.bg ? '0 0 22px rgba(255,214,10,0.7)' : undefined}} />
+              <div style={{height: barH, borderRadius: barH / 2, backgroundColor: t.track, overflow: 'hidden'}}>
+                <div style={{width: `${widthPct}%`, height: '100%', borderRadius: barH / 2, backgroundColor: barColor(b), boxShadow: b.win && progress >= 1 && stat.bg ? '0 0 22px rgba(255,214,10,0.7)' : undefined}} />
               </div>
             </div>
           );
