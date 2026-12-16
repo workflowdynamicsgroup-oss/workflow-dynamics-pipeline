@@ -45,7 +45,7 @@ const countUp = (display: string, progress: number): string => {
 
 export const StatCard: React.FC<{stat: StatProps}> = ({stat}) => {
   const frame = useCurrentFrame();
-  const {fps} = useVideoConfig();
+  const {fps, width} = useVideoConfig();
   const t = themeOf(stat);
   const grow = Math.round(fps * 0.9);
   const progress = interpolate(frame, [4, 4 + grow], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
@@ -54,7 +54,7 @@ export const StatCard: React.FC<{stat: StatProps}> = ({stat}) => {
   const fadeIn = interpolate(frame, [6, 22], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   return (
     <Frame stat={stat} style={{justifyContent: 'center', alignItems: 'center', padding: 80, textAlign: 'center'}}>
-      <div style={{fontSize: stat.value.length > 36 ? 84 : stat.value.length > 24 ? 100 : stat.value.length > 14 ? 124 : 160, lineHeight: 1.08, maxWidth: 1700, fontWeight: 900, color: stat.bg ? t.win : t.accent, transform: `scale(${pop})`, textShadow: stat.bg ? '0 4px 24px rgba(0,0,0,0.45)' : undefined}}>
+      <div style={{fontSize: Math.min(stat.value.length > 36 ? 84 : stat.value.length > 24 ? 100 : stat.value.length > 14 ? 124 : 160, width < 1200 ? Math.floor((2 * (width - 160)) / (stat.value.length * 0.66)) : 999), lineHeight: 1.08, maxWidth: 1700, fontWeight: 900, color: stat.bg ? t.win : t.accent, transform: `scale(${pop})`, textShadow: stat.bg ? '0 4px 24px rgba(0,0,0,0.45)' : undefined}}>
         {countUp(stat.value, progress)}
       </div>
       <div style={{height: 10, width: `${progress * 360}px`, borderRadius: 5, backgroundColor: t.accent, marginTop: 12}} />
