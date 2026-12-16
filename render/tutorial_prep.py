@@ -45,9 +45,16 @@ else:
     base, timing, keys, durs = J("shots-base.json"), J("timing.json")["scenes"], J("keys.json"), J("durs.json")
     dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", os.path.join(work, "voice/dry.wav")]))
     out_shots, manifest, problems = [], [], []
+    # A scene with no shots of its own is covered by the previous scene's shots (a 15 s still can span two spoken lines),
+    # so a scene's shots are stretched over the voiced time from its start to the start of the next scene that has shots.
+    order = [sc["id"] for sc in doc["scenes"]]; has = {sc["id"]: bool(sc["shots"]) for sc in doc["scenes"]}
+    def group_end(sid):
+        i = order.index(sid) + 1
+        while i < len(order) and not has[order[i]]: i += 1
+        return timing[order[i]]["start"] if i < len(order) else timing[order[-1]]["end"]
     for s in base:
-        t = timing[s["scene"]]; k = (t["end"] - t["start"]) / scene_len[s["scene"]]
-        st = round(t["start"] + (s["startSec"] - scene_t0[s["scene"]]) * k, 3); en = round(t["start"] + (s["endSec"] - scene_t0[s["scene"]]) * k, 3)
+        t0v = timing[s["scene"]]["start"]; k = (group_end(s["scene"]) - t0v) / scene_len[s["scene"]]
+        st = round(t0v + (s["startSec"] - scene_t0[s["scene"]]) * k, 3); en = round(t0v + (s["endSec"] - scene_t0[s["scene"]]) * k, 3)
         it = {"id": s["id"], "startSec": st, "endSec": en, "kind": s["kind"], "src": ""}
         if s["kind"] == "stat":
             it["stat"] = dict(s["stat"])
