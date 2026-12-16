@@ -11,21 +11,31 @@ mode, src, a, *rest = sys.argv[1:]
 doc = json.load(open(src, encoding="utf-8")); P = doc["prompts"]
 KIND = {"GEN-VIDEO": "wan", "GEN-STILL": "still", "B-ROLL": "broll", "STAT": "stat", "ASSET-SHOT": "screen", "ASSET-CLIP": "clip", "ASSET-BRAND": "picture"}
 shots = []
+scene_t0, scene_len = {}, {}   # the script's own clock: scenes run back to back, shots run back to back inside a scene
+_t = 0.0
 for sc in doc["scenes"]:
+    scene_t0[sc["id"]] = _t
     for i, sh in enumerate(sc["shots"], 1):
-        s = {"id": f"{sc['id']}-{i}", "scene": sc["id"], "kind": KIND[sh["tag"]], "dur": sh["dur"], "avatar": sh["avatar"], "startSec": sh["start_s"], "endSec": sh["start_s"] + sh["dur"], "src": ""}
-        for k in ("stat", "prompt_id", "search", "file", "ken_burns"):
+        d = sh.get("dur", sh.get("dur_s"))
+        s = {"id": f"{sc['id']}-{i}", "scene": sc["id"], "kind": KIND[sh["tag"]], "dur": d, "avatar": sh.get("avatar", False), "startSec": round(_t, 3), "endSec": round(_t + d, 3), "src": ""}
+        for k in ("stat", "prompt_id", "search", "file", "ken_burns", "backdrop"):
             if k in sh: s[k] = sh[k]
-        shots.append(s)
+        shots.append(s); _t += d
+    scene_len[sc["id"]] = round(_t - scene_t0[sc["id"]], 3)
 if mode == "inputs":
     out = a; os.makedirs(out, exist_ok=True)
     json.dump(shots, open(f"{out}/shots-base.json", "w"), indent=1, ensure_ascii=False)
-    fl = [s for s in shots if s["kind"] == "still"]
-    attach = P["flux_attach"]
-    open(f"{out}/prompts_apify_tutorial.txt", "w").write("\n".join(f"{P['flux'][s['prompt_id']]['text'].replace(', 16:9', '')}, {attach}" for s in fl) + "\n")
-    open(f"{out}/prompts_apify_tutorial.map.txt", "w").write("\n".join(f"photo_{n}.png {s['id']}" for n, s in enumerate(fl, 1)) + "\n")
+    used = []
+    for s in shots:
+        pid = s.get("prompt_id") if s["kind"] == "still" else s.get("backdrop")
+        if pid and pid not in used: used.append(pid)
+    attach = P.get("flux_attach", "")
+    txt = lambda v: v["text"] if isinstance(v, dict) else v
+    open(f"{out}/prompts_systemeio_tutorial.txt", "w").write("\n".join((txt(P["flux"][p]) + (", " + attach if attach else "")) for p in used) + "\n")
+    open(f"{out}/prompts_systemeio_tutorial.map.txt", "w").write("\n".join(f"photo_{n}.png {p}" for n, p in enumerate(used, 1)) + "\n")
     wv = [s for s in shots if s["kind"] == "wan"]
-    open(f"{out}/prompts_apify_tutorial.tsv", "w").write("\n".join(f"w{n}\t{s['id']}\tt2v\t-\t1280\t704\t121\t{P['wan'][s['prompt_id']]}" for n, s in enumerate(wv, 1)) + "\n")
+    open(f"{out}/prompts_systemeio_tutorial.tsv", "w").write("\n".join(f"w{n}\t{s['id']}\tt2v\t-\t1280\t704\t121\t{txt(P['wan'][s['prompt_id']])}" for n, s in enumerate(wv, 1)) + "\n")
+    fl = used
     br = [s for s in shots if s["kind"] == "broll"]
     json.dump([{"shot": s["id"], "search": s["search"], "dur": s["dur"]} for s in br], open(f"{out}/broll-shots.json", "w"), indent=1)
     print(f"INPUTS_OK shots={len(shots)} flux={len(fl)} ltx={len(wv)} broll={len(br)} stat={sum(s['kind']=='stat' for s in shots)}")
@@ -34,14 +44,18 @@ else:
     J = lambda p: json.load(open(os.path.join(work, p), encoding="utf-8"))
     base, timing, keys, durs = J("shots-base.json"), J("timing.json")["scenes"], J("keys.json"), J("durs.json")
     dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", os.path.join(work, "voice/dry.wav")]))
-    scene_len = {sc["id"]: sc["dur_s"] for sc in doc["scenes"]}
-    scene_t0 = {sc["id"]: sc["start_s"] for sc in doc["scenes"]}
     out_shots, manifest, problems = [], [], []
     for s in base:
         t = timing[s["scene"]]; k = (t["end"] - t["start"]) / scene_len[s["scene"]]
         st = round(t["start"] + (s["startSec"] - scene_t0[s["scene"]]) * k, 3); en = round(t["start"] + (s["endSec"] - scene_t0[s["scene"]]) * k, 3)
         it = {"id": s["id"], "startSec": st, "endSec": en, "kind": s["kind"], "src": ""}
-        if s["kind"] == "stat": it["stat"] = s["stat"]
+        if s["kind"] == "stat":
+            it["stat"] = dict(s["stat"])
+            if s.get("backdrop"):
+                bk = keys.get("bg:" + s["backdrop"])
+                if not bk: problems.append(f"{s['id']}: no key for backdrop bg:{s['backdrop']}"); continue
+                it["stat"]["bg"] = f"stills/{s['backdrop']}.png"   # chart sits on this still (Compare.tsx Frame)
+                if not any(m["dest"] == it["stat"]["bg"] for m in manifest): manifest.append({"dest": it["stat"]["bg"], "key": bk})
         else:
             folder, ext = {"wan": ("clips", "mp4"), "still": ("stills", "png"), "broll": ("broll", "mp4"), "screen": ("assets", "png"), "clip": ("assets", "mp4"), "picture": ("assets", "png")}[s["kind"]]
             key = keys.get(s["id"])
