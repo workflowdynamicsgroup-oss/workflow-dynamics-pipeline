@@ -29,7 +29,7 @@ for sc in doc["scenes"]:
         hold = max(0.0, win.get(f"{sc['id']}-{i}", 0) - (b - a))
         if hold > 0.02: vf += f",tpad=stop_mode=clone:stop_duration={hold + 0.1:.2f}"
         vf += ",format=yuv420p"
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(a), "-i", f, "-t", str(b - a), "-an", "-vf", vf,
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(a), "-t", str(b - a), "-i", f, "-an", "-vf", vf,
                         "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", o], check=True)
         n += 1
 print(f"CUT_OK {n}" if not bad else f"CUT_FAIL {bad}"); sys.exit(1 if bad else 0)
