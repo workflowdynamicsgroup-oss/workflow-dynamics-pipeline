@@ -133,6 +133,16 @@ export const Main: React.FC<VideoProps> = (p) => {
 
       <Captions words={p.captions} vertical={vertical} />
 
+      {(p.ctaButtons ?? []).map((b, i) => {
+        const from = toFrame(b.startSec, fps);
+        const to = toFrame(b.endSec, fps);
+        return (
+          <Sequence key={`cta-${i}`} from={from} durationInFrames={Math.max(1, to - from)}>
+            <CtaButton text={b.text} vertical={vertical} />
+          </Sequence>
+        );
+      })}
+
       <DisclosureLayer
         text={p.disclosure}
         windows={disclosureFrames}
@@ -255,6 +265,42 @@ const DisclosureLayer: React.FC<{text: string; windows: number[][]; vertical: bo
       }}
     >
       <span style={{background: 'rgba(11,31,58,0.75)', padding: '6px 20px', borderRadius: 8, textShadow: 'none'}}>{text}</span>
+    </div>
+  );
+};
+
+// Call-to-action button: a large gold button, centered above the disclosure line and the caption band.
+const CtaButton: React.FC<{text: string; vertical: boolean}> = ({text, vertical}) => {
+  const frame = useCurrentFrame();
+  const pop = interpolate(frame, [0, 10], [0.85, 1], {extrapolateRight: 'clamp'});
+  const fade = interpolate(frame, [0, 10], [0, 1], {extrapolateRight: 'clamp'});
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        top: vertical ? 1000 : 400,
+        display: 'flex',
+        justifyContent: 'center',
+        opacity: fade,
+        transform: `scale(${pop})`,
+      }}
+    >
+      <span
+        style={{
+          background: '#F5B800',
+          color: '#0B1F3A',
+          fontFamily: 'Arial, sans-serif',
+          fontWeight: 800,
+          fontSize: vertical ? 64 : 76,
+          padding: vertical ? '22px 54px' : '26px 78px',
+          borderRadius: 22,
+          boxShadow: '0 10px 40px rgba(0,0,0,0.45), 0 0 50px rgba(245,184,0,0.45)',
+        }}
+      >
+        {text}
+      </span>
     </div>
   );
 };

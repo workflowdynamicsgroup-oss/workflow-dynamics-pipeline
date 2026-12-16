@@ -50,4 +50,5 @@ export type VideoProps = {
   grade?: boolean; // light blue grade over video clips (Shorts)
   narrationSrc?: string;
   avatarBlocks?: AvatarBlock[];
+  ctaButtons?: {text: string; startSec: number; endSec: number}[]; // call-to-action button windows
 };
