@@ -151,8 +151,8 @@ export const VersusCard: React.FC<{stat: StatProps}> = ({stat}) => {
   const popStart = 4 + grow;
   const pop = interpolate(frame, [popStart, popStart + 6, popStart + 12], [1, 1.07, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const n = Math.max(bars.length, 1);
-  const rowH = Math.min(104, Math.floor(290 / n));
   const compact = n > 2;
+  const rowH = compact ? Math.floor(240 / n) : Math.min(104, Math.floor(290 / n));
   const nameSize = compact ? 28 : 32;
   const numSize = compact ? 38 : 44;
   const barH = compact ? 20 : 26;
@@ -161,8 +161,8 @@ export const VersusCard: React.FC<{stat: StatProps}> = ({stat}) => {
   return (
     <Frame stat={stat}>
       <div style={{position: 'absolute', top: 850, left: 65, right: 65, height: 400}}>
-        <div style={{fontSize: 40, fontWeight: 800, opacity: 0.85}}>{stat.label}</div>
-        <div style={{fontSize: 24, opacity: 0.7, marginBottom: 14}}>{stat.source}</div>
+        <div style={{fontSize: compact ? 34 : 40, fontWeight: 800, opacity: 0.85}}>{stat.label}</div>
+        <div style={{fontSize: compact ? 22 : 24, opacity: 0.7, marginBottom: compact ? 8 : 14}}>{stat.source}</div>
         {bars.map((b, i) => {
           const widthPct = (b.value / max) * 100 * progress;
           const isWin = b.win && progress >= 1;
