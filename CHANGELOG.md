@@ -158,3 +158,4 @@ Format: date | run or stage | symptom | cause | fix (commit)
 - 2026-12-15 | systemeio tutorial long-form | clips needing hold padding were cut short; shot-less scenes broke shot windows | output `-t` cut the padding; scenes with no shots had zero length | `-t` moved before `-i` in cut_clips.py; tutorial_prep.py stretches the previous scene's shots over the voiced time (this commit). Render render-sys-f1, 481.84 s, cpu5c EU-RO-1, CONC 8, render stage 298 s
 - 2026-12-16 | systemeio Shorts (4) | prompt files for the four Shorts of the Systeme.io free-plan tutorial: 12 FLUX stills (864x1536) and 8 LTX hook clips (704x1280) | branch systemeio-shorts-build off d044ea8 | pods pending
 - 2026-12-16: Short stat cards: value font capped by frame width so long values stay on two lines (Systeme.io Shorts a2 renders)
+- 2026-12-16: Short stat cards sit 100 px lower in 9:16 so captions clear the value (Systeme.io Shorts a3)
