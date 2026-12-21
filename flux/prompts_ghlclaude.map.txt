@@ -1,0 +1,7 @@
+photo_1.png f1
+photo_2.png f6
+photo_3.png f7
+photo_4.png f2
+photo_5.png f3
+photo_6.png f4
+photo_7.png f5
