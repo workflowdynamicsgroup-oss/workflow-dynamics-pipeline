@@ -19,7 +19,7 @@ The single source of truth. Write the script once here; every export is generate
 | disclosure_type | unsponsored, sponsored or free_access. |
 | avatar | `{"mode": "generated" | "footage" | "none"}`. |
 | gen_video_cap | 0 to `gen_video_cap_max`. |
-| wpm | Measured words per minute, else omit (default 182 from config). |
+| wpm | Measured words per minute, else omit (default 164 from config). |
 | segments | Exactly 3 segment names. |
 | single_winner_reason | Required only if one product wins every segment. |
 | render_composition | Remotion composition id (`Long16x9`). |

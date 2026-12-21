@@ -6,13 +6,13 @@
     "avatar_mode": "generated",
     "disclosure_type": "unsponsored",
     "tone": "no-BS, verification-based",
-    "wpm": 153,
+    "wpm": 164,
     "wpm_measured": true,
     "apify": "keep",
     "helpers": "on",
     "gen_video_cap": 4,
-    "wpm_note": "Chatterbox cloned voice measured 153 words per minute on the full GoHighLevel vs Systeme.io narration (616.6 s) on 2026-11-24, paragraph pauses included. The older 182 figure was a short test and is retired. Set video.wpm in the source file to override, and run retime.py on the real audio for exact timing.",
-    "wpm_chatterbox": 153
+    "wpm_note": "164 words per minute: the Chatterbox cloned voice measured 153 on the full GoHighLevel vs Systeme.io narration on 2026-11-24, and since 2026-12-21 the pipeline speeds the voice up 7% (VOICE_SPEED 1.07). Set video.wpm in the source file to override, and run retime.py on the real audio for exact timing.",
+    "wpm_chatterbox": 164
   },
   "stack": {
     "render": "Remotion 4.0.544 on a RunPod CPU pod (16 vCPU), one render per format, 25 fps, H.264 MP4",

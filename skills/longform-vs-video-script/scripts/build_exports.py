@@ -113,7 +113,7 @@ def flag_lines(src, cfg):
     if not cfg["wan"].get("confirmed"):
         unset.append("Generated-clip output size and fps unconfirmed on a test clip (assumed 1280x704 at 24fps, conformed to 25fps)")
     if not cfg["defaults"].get("wpm_measured") and not src["video"].get("wpm"):
-        unset.append(f"Words per minute is the assumed {cfg['defaults']['wpm']}, not measured (Chatterbox measured about {cfg['defaults'].get('wpm_chatterbox', 182)} on 2026-11-18)")
+        unset.append(f"Words per minute is the assumed {cfg['defaults']['wpm']}, not measured (Chatterbox measured about {cfg['defaults'].get('wpm_chatterbox', 164)} with the 7% speed-up)")
     for p, entry in cfg.get("pronunciations", {}).items():
         if p in (src["video"]["product_a"], src["video"]["product_b"]) and not entry.get("verified"):
             unset.append(f"Pronunciation of {p} not yet tested in Chatterbox")
