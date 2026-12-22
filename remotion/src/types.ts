@@ -30,6 +30,7 @@ export type ShotProps = {
   src: string;
   stat?: StatProps;
   overlay?: string[]; // on-screen text lines for this shot (Shorts)
+  overlayTop?: number; // 16:9 only: overlay top in px, when the default 120 covers text on screen
   tag?: string; // small label such as "2022 layout" on an older product screen
   rate?: number; // playback rate for a clip slightly shorter than its window (0.85 to 1)
 };

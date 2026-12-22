@@ -169,7 +169,7 @@ const ShotText: React.FC<{shot: ShotProps; vertical: boolean}> = ({shot, vertica
             position: 'absolute',
             left: vertical ? 65 : 120,
             right: vertical ? 130 : 120,
-            top: vertical ? 930 : 120,
+            top: vertical ? 930 : shot.overlayTop ?? 120,
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
