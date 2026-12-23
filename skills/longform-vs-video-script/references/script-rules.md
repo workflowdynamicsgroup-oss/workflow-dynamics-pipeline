@@ -23,6 +23,8 @@
 7. `reveal_bridge` then `held_reveal` (inside `held_reveal_window_s`): both all-in monthly totals as real numbers on screen at the spoken timestamp, and the number that flips a verdict. Never end pricing on a sticker comparison.
 8. Close: `verdict` + `verdict_reason` per segment (one clear answer, never hedged, each with its button), `recap` with comment bait ("Comment A or B"), `risk_reversal` (trial, money-back window, card required, cancellation ease; say plainly if terms are weak), `cost_of_inaction`, `offer` (use my link before creating an account; button), `end_screen`.
 
+Chapters: every chapter title is a search phrase, the words a viewer would type to find that part ("GoHighLevel vs Systeme.io pricing 2027", not "The Bill"), using a product name and the topic. YouTube and Google can show chapters as key moments in search.
+
 Honest-segments rule: if one product wins every segment, record `video.single_winner_reason`; otherwise each product must clearly win at least one segment with honest limits.
 
 ## LINE and voice (R-VOICE)
