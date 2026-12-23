@@ -1,0 +1,12 @@
+photo_1.png f1
+photo_2.png f5
+photo_3.png f6
+photo_4.png f7
+photo_5.png f8
+photo_6.png f2
+photo_7.png f9
+photo_8.png f11
+photo_9.png f12
+photo_10.png f3
+photo_11.png f4
+photo_12.png f10

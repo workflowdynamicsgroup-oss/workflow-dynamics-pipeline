@@ -65,7 +65,7 @@ if [ "$DRY_RUN" != 1 ]; then
     rm -rf "$LTX_DIR"; for i in 1 2 3 4; do git clone -q https://github.com/Lightricks/LTX-2.git "$LTX_DIR" && break; sleep 8; done
     git -C "$LTX_DIR" checkout -q "$LTX_COMMIT"; [ "$(git -C "$LTX_DIR" rev-parse HEAD)" = "$LTX_COMMIT" ] || { echo "LTX_COMMIT_MISMATCH"; exit 1; }
     echo "CODE_OK ltx $(git -C "$LTX_DIR" rev-parse --short HEAD)"
-    cd "$LTX_DIR" && uv sync --extra natten >/dev/null
+    HERE="$PWD"; cd "$LTX_DIR" && python3 -I "$HERE/scripts/strip_natten.py" packages/ltx-core/pyproject.toml && uv sync >/dev/null
     uv run python -c "import torch; assert torch.cuda.is_available(); print('TORCH_OK', torch.__version__, torch.version.cuda)"
     echo SETUP_DONE ) 2>&1 | tee -a "$LOG" | grep -E "CODE_OK|TORCH_OK|SETUP_DONE|FAIL|MISMATCH|Error|error:"; step_rc=${PIPESTATUS[0]}
   echo "STAGE setup rc=$step_rc seconds=$(( $(date +%s) - t0 ))" | tee -a "$LOG"; [ "$step_rc" = 0 ] || die "setup failed"
