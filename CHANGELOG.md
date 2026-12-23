@@ -162,3 +162,7 @@ Format: date | run or stage | symptom | cause | fix (commit)
 2026-12-23 | flux-claude-leads-a1 (bm7huo00nybst5, A40, CA-MTL-1), a2 (xcotuqa4oj22e2, A40, CA-MTL-1) | 12 stills, then f4 and f11 redone (looked medical, looked like pills) | new prompts | PASSED
 2026-12-23 | ltx-claude-leads-a1 (uqau96t7nijymv, A40, EU-SE-1) | 3 clips | none | PASSED, about 179 s per clip
 2026-12-23 | broll-claude-leads-a1 (oude2gb71yxg2u, cpu5c 2 vCPU $0.07/hr, EU-RO-1) | 42 candidates, 9 used | none | PASSED
+2026-12-23 | avatar-claude-leads-a1 (cngbwrv08iynhv, A40, EU-SE-1), cutout-claude-leads-a1 (76wno36ohuxht5, A40, CA-MTL-1) | ten avatar windows | cut one joined wav, one Ditto pass, one cutout, split by exact frame counts (no join frame to find) | PASSED, 3,834 frames plus one at the end
+2026-12-23 | Claude local leads long-form | no 16 vCPU CPU pod could be created (cpu5c and cpu3c, every data center) | rendered in the cloud workspace for free: 1,500-frame muted segments, concurrency 2, joined with ffmpeg, voice muxed | PASSED: 12,348 frames, 1920x1080 25 fps, 493.92 s, 191,606,118 bytes, about 26 minutes
+2026-12-23 | remotion/src/Compare.tsx | a long stat with a number in it counted up ("Find 2" to "Find 25") | count-up skipped over 24 characters | frames looked at
+2026-12-23 | R2 gateway | a 192 MB PUT returned 413 | used the gateway's /mp/ multipart route in 60 MB parts | md5 matches

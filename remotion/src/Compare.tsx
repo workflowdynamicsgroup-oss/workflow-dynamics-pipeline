@@ -55,7 +55,7 @@ export const StatCard: React.FC<{stat: StatProps}> = ({stat}) => {
   return (
     <Frame stat={stat} style={{justifyContent: 'center', alignItems: 'center', padding: 80, textAlign: 'center'}}>
       <div style={{fontSize: stat.value.length > 36 ? 84 : stat.value.length > 24 ? 100 : stat.value.length > 14 ? 124 : 160, lineHeight: 1.08, maxWidth: 1700, fontWeight: 900, color: stat.bg ? t.win : t.accent, transform: `scale(${pop})`, textShadow: stat.bg ? '0 4px 24px rgba(0,0,0,0.45)' : undefined}}>
-        {countUp(stat.value, progress)}
+        {stat.value.length > 24 ? stat.value : countUp(stat.value, progress)}
       </div>
       <div style={{height: 10, width: `${progress * 360}px`, borderRadius: 5, backgroundColor: t.accent, marginTop: 12}} />
       <div style={{fontSize: 52, marginTop: 28, opacity: fadeIn, transform: `translateY(${rise}px)`}}>{stat.label}</div>
