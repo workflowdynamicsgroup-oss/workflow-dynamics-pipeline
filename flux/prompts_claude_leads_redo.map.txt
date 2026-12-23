@@ -1,0 +1,4 @@
+photo_1.png n1
+photo_2.png n2
+photo_3.png n3
+photo_4.png n4
