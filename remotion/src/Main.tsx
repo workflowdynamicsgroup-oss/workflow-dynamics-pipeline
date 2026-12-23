@@ -14,6 +14,7 @@ import {
 import {ShotProps, VideoProps} from './types';
 import {Captions} from './Captions';
 import {CompareCard, StatCard, VersusCard} from './Compare';
+import {Chart} from './Charts';
 import {Avatar} from './Avatar';
 
 const toFrame = (sec: number, fps: number) => Math.round(sec * fps);
@@ -104,6 +105,8 @@ const Shot: React.FC<{shot: ShotProps; format: string; grade?: boolean}> = ({sho
           <OffthreadVideo src={staticFile(shot.src)} muted style={{width: '100%', height: '100%', objectFit: 'contain'}} />
         </Focus>
       );
+    case 'chart':
+      return shot.chart ? <Chart c={shot.chart} /> : null;
     case 'stat':
       if (shot.stat?.bars && format === '9x16') {
         return <Push id={shot.id} amount={0.06}><VersusCard stat={shot.stat} /></Push>;
@@ -210,10 +213,11 @@ const ShotText: React.FC<{shot: ShotProps; vertical: boolean}> = ({shot, vertica
               key={i}
               style={{
                 color: '#fff',
-                background: 'rgba(11,31,58,0.82)',
-                padding: '8px 22px',
-                borderRadius: 10,
-                fontSize: vertical ? 54 : 56,
+                background: shot.headline ? '#FFC23D' : 'rgba(11,31,58,0.9)',
+                ...(shot.headline ? {color: '#0A1430', fontFamily: 'Inter, Arial, sans-serif', fontWeight: 900, letterSpacing: -4} : {}),
+                padding: shot.headline ? '10px 44px' : '8px 22px',
+                borderRadius: shot.headline ? 24 : 10,
+                fontSize: shot.headline ? 118 : vertical ? 54 : 56,
                 lineHeight: 1.15,
               }}
             >

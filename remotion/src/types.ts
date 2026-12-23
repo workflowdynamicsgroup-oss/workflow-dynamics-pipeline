@@ -1,6 +1,8 @@
 // Mirrors the props written by props/build_props.py, plus the optional fields
 // the composition needs (narrationSrc, avatarBlocks, compare rows).
-export type ShotKind = 'wan' | 'still' | 'broll' | 'stat' | 'screen' | 'clip' | 'picture';
+import {ChartProps} from './Charts';
+
+export type ShotKind = 'chart' | 'wan' | 'still' | 'broll' | 'stat' | 'screen' | 'clip' | 'picture';
 
 export type CompareRow = {label: string; a: string; b: string};
 
@@ -29,6 +31,8 @@ export type ShotProps = {
   kind: ShotKind;
   src: string;
   stat?: StatProps;
+  chart?: ChartProps; // long-form chart that moves with the voice (Charts.tsx)
+  headline?: boolean; // hook: overlay lines drawn large
   overlay?: string[]; // on-screen text lines for this shot (Shorts)
   overlayTop?: number; // 16:9 only: overlay top in px, when the default 120 covers text on screen
   tag?: string; // small label such as "2022 layout" on an older product screen
