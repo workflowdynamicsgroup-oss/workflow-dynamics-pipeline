@@ -872,9 +872,13 @@ def check_packaging_files(R, ctx):
         disc = c.disclosure_string(src, cfg)
         try:
             i = next(n for n, l in enumerate(txt) if l.strip() == "**Description**")
-            first = next(l for l in txt[i + 1:] if l.strip())
-            R.add("R-DISC", first.strip() == disc, "description's first line is the disclosure string" if first.strip() == disc else "description first line is not the exact disclosure string")
-        except StopIteration:
+            rows = [l.strip() for l in txt[i + 1:] if l.strip()]
+            first, second = rows[0], (rows[1] if len(rows) > 1 else "")
+            mx = cfg["limits"].get("description_hook_max_chars", 100)
+            ok = first != disc and len(first) <= mx and second == disc
+            R.add("R-DISC", ok, f"description opens on a hook line of {mx} characters or fewer, with the disclosure string on line 2" if ok
+                  else f"description must open on a hook line of {mx} characters or fewer ({len(first)} now) with the exact disclosure string on line 2")
+        except (StopIteration, IndexError):
             R.add("R-DISC", False, "description block not found in the script file")
 
 

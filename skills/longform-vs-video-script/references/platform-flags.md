@@ -18,4 +18,4 @@ Toggle ON for any video with an affiliate link. The on-screen disclosure does no
 
 ## Other upload items
 
-Title (first line of description is the exact disclosure string), chapters, end-screen placement in the quiet left and right thirds, tags.
+Title (the description opens on a hook line of 100 characters or fewer, and line 2 is the exact disclosure string), chapters, end-screen placement in the quiet left and right thirds, tags.

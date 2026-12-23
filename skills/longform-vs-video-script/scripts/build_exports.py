@@ -224,9 +224,14 @@ def write_script_md(src, cfg, tl, flags, slug, out):
     for i, t in enumerate(pk.get("titles", []), 1):
         L.append(f"{i}. {t}")
     L.append("\n**Description**\n")
+    # Line 1 is the hook line (the first line of description_body), line 2 the disclosure.
+    body = (pk.get("description_body") or "").strip("\n")
+    hook, _, rest = body.partition("\n")
+    if hook.strip():
+        L.append(hook.strip())
     L.append(disc)
-    if pk.get("description_body"):
-        L.append("\n" + pk["description_body"])
+    if rest.strip():
+        L.append("\n" + rest.strip("\n"))
     if chs:
         L.append("\nChapters:")
         for t, name in chs:

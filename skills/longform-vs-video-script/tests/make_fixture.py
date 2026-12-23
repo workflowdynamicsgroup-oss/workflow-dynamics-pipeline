@@ -404,7 +404,7 @@ def make(ghl=False):
             "hook_options": {"A": {"line": scenes[0]["line"], "type": "number-led claim"},
                              "B": {"scene_lines": ["Two plans. One bill surprises you.", "Which one is it?"], "type": "pain-first"}},
             "packaging": {"titles": [f"{A} vs {B}: the real cost", f"{A} or {B}? Pick by situation", f"{A} vs {B} total cost compared"],
-                          "description_body": f"{A} vs {B} compared on setup, features, integrations, support, and total monthly cost. FIXTURE ONLY.",
+                          "description_body": f"{A} vs {B} compared on setup, features and total monthly cost. FIXTURE ONLY.",
                           "tags": [f"{A} vs {B}", f"{A} review", f"{B} review", "crm comparison", "funnel software"]},
             "verify_flags": [{"tag": "VERIFY AT PUBLISH", "item": "fixture figures are fictional", "in_table": True}],
             "link_placeholders": ["VS page URL placeholder"],

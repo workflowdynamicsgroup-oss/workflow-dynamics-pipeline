@@ -167,7 +167,8 @@
     "staccato_line_words": 6,
     "staccato_run_max": 3,
     "headline_max_words": 6,
-    "voice_note": "2026-12-23: hook LINE 12 words (was 7, too short to hold who, feeling, a specific and an open question). A LINE with a number or a verdict is one plain idea of 3 to short_line_max_words words (was 8, which failed plain sentences such as a 9-word price line and forced a choppy beat). long_line_words is the back-to-back long LINE threshold, kept at 16. More than staccato_run_max LINEs in a row of staccato_line_words or fewer is a warning."
+    "voice_note": "2026-12-23: hook LINE 12 words (was 7, too short to hold who, feeling, a specific and an open question). A LINE with a number or a verdict is one plain idea of 3 to short_line_max_words words (was 8, which failed plain sentences such as a 9-word price line and forced a choppy beat). long_line_words is the back-to-back long LINE threshold, kept at 16. More than staccato_run_max LINEs in a row of staccato_line_words or fewer is a warning.",
+    "description_hook_max_chars": 100
   },
   "section_rank": {
     "hook": 1,
