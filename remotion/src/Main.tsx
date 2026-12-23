@@ -2,6 +2,7 @@ import React from 'react';
 import {
   AbsoluteFill,
   Audio,
+  Easing,
   Img,
   OffthreadVideo,
   Sequence,
@@ -52,6 +53,20 @@ const Grade: React.FC = () => (
   </>
 );
 
+// Ease from the whole recording to one part of it, so small product text can be read on a phone.
+const Focus: React.FC<{focus?: ShotProps['focus']; children: React.ReactNode}> = ({focus, children}) => {
+  const frame = useCurrentFrame();
+  if (!focus) return <AbsoluteFill>{children}</AbsoluteFill>;
+  const t = focus.hold ? 1 : interpolate(frame, [12, 34], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.inOut(Easing.cubic)});
+  const w = 1920 + (focus.w - 1920) * t;
+  const s = 1920 / w;
+  return (
+    <AbsoluteFill style={{overflow: 'hidden'}}>
+      <AbsoluteFill style={{transformOrigin: '0 0', transform: `translate(${-focus.x * t * s}px, ${-focus.y * t * s}px) scale(${s})`}}>{children}</AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
+
 const Shot: React.FC<{shot: ShotProps; format: string; grade?: boolean}> = ({shot, format, grade}) => {
   switch (shot.kind) {
     case 'wan':
@@ -85,9 +100,9 @@ const Shot: React.FC<{shot: ShotProps; format: string; grade?: boolean}> = ({sho
         );
       }
       return (
-        <AbsoluteFill>
+        <Focus focus={format === '16x9' ? shot.focus : undefined}>
           <OffthreadVideo src={staticFile(shot.src)} muted style={{width: '100%', height: '100%', objectFit: 'contain'}} />
-        </AbsoluteFill>
+        </Focus>
       );
     case 'stat':
       if (shot.stat?.bars && format === '9x16') {
@@ -117,6 +132,16 @@ export const Main: React.FC<VideoProps> = (p) => {
           <Sequence key={s.id} from={from} durationInFrames={Math.max(1, to - from)}>
             <Shot shot={s} format={p.format} grade={p.grade} />
             <ShotText shot={s} vertical={vertical} />
+          </Sequence>
+        );
+      })}
+
+      {(p.screenText ?? []).map((x, i) => {
+        const from = toFrame(x.startSec, fps);
+        const to = toFrame(x.endSec, fps);
+        return (
+          <Sequence key={`text-${i}`} from={from} durationInFrames={Math.max(1, to - from)}>
+            <ShotText shot={{id: `t${i}`, startSec: 0, endSec: 0, kind: 'still', src: '', overlay: [x.text], overlayTop: x.top}} vertical={vertical} />
           </Sequence>
         );
       })}

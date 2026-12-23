@@ -32,6 +32,7 @@ export type ShotProps = {
   overlay?: string[]; // on-screen text lines for this shot (Shorts)
   overlayTop?: number; // 16:9 only: overlay top in px, when the default 120 covers text on screen
   tag?: string; // small label such as "2022 layout" on an older product screen
+  focus?: {x: number; y: number; w: number; hold?: boolean}; // 16:9 clips: ease in to this crop (1920x1080 px of the clip); hold = start there
   rate?: number; // playback rate for a clip slightly shorter than its window (0.85 to 1)
 };
 
@@ -51,5 +52,6 @@ export type VideoProps = {
   grade?: boolean; // light blue grade over video clips (Shorts)
   narrationSrc?: string;
   avatarBlocks?: AvatarBlock[];
+  screenText?: {text: string; startSec: number; endSec: number; top?: number}[]; // timed on-screen words, separate from the shot cuts
   ctaButtons?: {text: string; startSec: number; endSec: number}[]; // call-to-action button windows
 };
