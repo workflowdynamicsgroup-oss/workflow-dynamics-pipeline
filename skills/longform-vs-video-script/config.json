@@ -97,8 +97,8 @@
     "line_max_words": 40,
     "line_max_sentences": 2,
     "short_line_min_words": 3,
-    "short_line_max_words": 8,
-    "hook_line_max_words": 7,
+    "short_line_max_words": 14,
+    "hook_line_max_words": 12,
     "closing_line_max_words": 12,
     "hook_slam_window_s": 3,
     "hook_min_visual_changes": 2,
@@ -162,7 +162,12 @@
       10,
       35
     ],
-    "broll_noun_max_uses": 3
+    "broll_noun_max_uses": 3,
+    "long_line_words": 16,
+    "staccato_line_words": 6,
+    "staccato_run_max": 3,
+    "headline_max_words": 6,
+    "voice_note": "2026-12-23: hook LINE 12 words (was 7, too short to hold who, feeling, a specific and an open question). A LINE with a number or a verdict is one plain idea of 3 to short_line_max_words words (was 8, which failed plain sentences such as a 9-word price line and forced a choppy beat). long_line_words is the back-to-back long LINE threshold, kept at 16. More than staccato_run_max LINEs in a row of staccato_line_words or fewer is a warning."
   },
   "section_rank": {
     "hook": 1,
@@ -217,10 +222,34 @@
     "revolutionize",
     "when it comes to",
     "it's important to note",
-    "picture this"
+    "picture this",
+    "here's the thing",
+    "the truth is",
+    "let's be honest",
+    "what if i told you",
+    "say goodbye to",
+    "ever wondered",
+    "the best part",
+    "it's worth noting",
+    "at its core",
+    "next level",
+    "supercharge",
+    "effortless",
+    "effortlessly",
+    "robust",
+    "streamline",
+    "leverage",
+    "nobody tells you",
+    "nobody talks about",
+    "nobody mentions",
+    "the result?",
+    "the catch?",
+    "the kicker"
   ],
   "banned_regex": [
-    "\\bwhether you('| a)re\\b[^.?!]*\\bor\\b"
+    "\\bwhether you('| a)re\\b[^.?!]*\\bor\\b",
+    "\\bit'?s not (just |only )?[^.?!,]{1,40}[,.] it'?s\\b",
+    "\\bnot just\\b[^.?!]*\\bbut\\b"
   ],
   "uncontracted": [
     "do not",
@@ -295,8 +324,8 @@
       "verified": false
     },
     "Systeme.io": {
-      "spell": "Sistem dot I O",
-      "note": "Say 'sis-tem dot eye oh'. 'Systeme dot I O' was read as sis-tem-ee on 2026-11-25; 'Sistem dot I O' sounded right to Brody on the full narration.",
+      "spell": "System dot I O",
+      "note": "Brody, 2026-12-07: said 'system dot I O'. Narration spells it 'System dot I O'; on-screen and captions stay Systeme.io. Older narrations used 'Sistem dot I O' and 'Systeme dot I O'; the caption and timing tools accept all three.",
       "verified": true
     },
     "Kartra": {

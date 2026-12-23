@@ -5,8 +5,8 @@
 ## Length and structure
 
 - **R-LENGTH.** Runtime must reach `runtime_min_s` (the hard floor) and aims at `runtime_target_s`. `runtime_max_s` is a rough ceiling: over it is a warning, not a block. The word band is those runtimes at the configured wpm (`defaults.wpm`). If you choose to trim past the ceiling: cut the weakest category, tighten explanation LINEs, shorten avatar blocks. Never cut the objection beat, held reveal, risk reversal, a segment verdict or a comparison card.
-- **R-SECRET (hybrid).** Early: segment map (one line per segment) inside `segment_map_window_s`. Held: one verified number that flips a segment's verdict (usually the total-cost gap) is teased without its value and revealed inside `held_reveal_window_s`. If no number flips a verdict, hold the largest verified hidden-cost finding and say so at the gate. Every chapter ends with a tease pointing to a specific later payoff. The held number must not appear before the reveal. These windows are absolute times in seconds from the start, so check them after any change to scene length.
-- **R-OPEN.** Hook LINE is within `hook_line_max_words`, lands inside `hook_slam_window_s`, carries one concrete number, price or named feature. Its key word slams on screen with a snap animation. At least `hook_min_visual_changes` visual changes in that window. Opening shot is the generated hook clip (`GEN-VIDEO`) when the cap allows. The avatar enters on the next scene (clip-first opener). Never a greeting, logo or channel welcome.
+- **R-SECRET (hybrid).** Early: segment map (one line per segment) inside `segment_map_window_s`. Held: one verified number that flips a segment's verdict (usually the total-cost gap) is teased without its value and revealed inside `held_reveal_window_s`. If no number flips a verdict, hold the largest verified hidden-cost finding and say so at the gate. At most three chapters end on a tease, and each tease names the specific thing coming (the held number, a named screen, a price). Every other chapter ends on its own answer. The held number must not appear before the reveal. These windows are absolute times in seconds from the start, so check them after any change to scene length.
+- **R-OPEN.** The hook is written as SKILL.md's Hooks section says: a spoken line, a headline and a first picture. Hook LINE is within `hook_line_max_words` and carries one concrete number, price or named feature. Its headline (the key word or number, `headline_max_words` or fewer) slams on screen with a snap animation inside `hook_slam_window_s`. By 0:15 the viewer has seen proof the promise is real, by 0:30 who the video is for and what they'll have by the end, and the first usable answer lands before 1:00. At least `hook_min_visual_changes` visual changes in that window. Opening shot is the generated hook clip (`GEN-VIDEO`) when the cap allows. The avatar enters on the next scene (clip-first opener). Never a greeting, logo or channel welcome.
 - **R-CLOSE.** Two windows, both enforced by lint. (1) The end-screen window: exactly one scene carries `end_screen_start`, placed `end_screen_lead_s` before the end of the video; from there the left and right thirds stay quiet for YouTube end-screen elements. (2) The final scene is section `end_screen`, runs at least `end_screen_min_s`, and is built from `GEN-VIDEO` or `B-ROLL` shots only. Peak in the final second, focal point centered. Its spoken line is within `closing_line_max_words`, one ask, echoing the hook.
 - **R-NARRATION.** Chatterbox input must read correctly with no human edit. Spoken LINE text and `[BEAT]` only. `to_narration()` converts numbers, currency and percentages to words and applies the pronunciation map; do not hand-convert. Write numbers as digits in LINEs and on-screen text. Every product name needs a pronunciation entry (`config.json`, `pronunciations`). Run the 60-second Chatterbox test before the full render and mark entries verified.
 - **R-CTA.** Verdict buttons: "Start {product} with my link". Offer button: "Use my link first". All buttons link to the VS page. Only for products with an affiliate link.
@@ -19,7 +19,7 @@
 3. `micro_authority` about 1:30-1:50, per tier, device per R-VARY.
 4. `problem` about 1:50-2:30.
 5. `agitation` about 2:30-3:30. Name the cost of inaction (`names_cost_of_inaction`). Required objection beat (`addresses_objection`).
-6. Solution: 4-5 `category` pairs (A strength, then B strength ending "this favors X because..."; each ends in a curiosity loop); `soft_cta` spoken only, no button, inside `soft_cta_window_s`; `third_party_proof` 1-2 scenes (rating with review count on screen, never a rating without its count); `pattern_interrupt`; `switching_cost` only if relevant; `pricing` last as sticker price only, ending on a loop.
+6. Solution: 4-5 `category` pairs (A strength, then B strength ending "this favors X because..."); `soft_cta` spoken only, no button, inside `soft_cta_window_s`; `third_party_proof` 1-2 scenes (rating with review count on screen, never a rating without its count); `pattern_interrupt` (the second hook: the open question again in new words, and what is still coming); `switching_cost` only if relevant; `pricing` last as sticker price only, ending on the tease for the held number.
 7. `reveal_bridge` then `held_reveal` (inside `held_reveal_window_s`): both all-in monthly totals as real numbers on screen at the spoken timestamp, and the number that flips a verdict. Never end pricing on a sticker comparison.
 8. Close: `verdict` + `verdict_reason` per segment (one clear answer, never hedged, each with its button), `recap` with comment bait ("Comment A or B"), `risk_reversal` (trial, money-back window, card required, cancellation ease; say plainly if terms are weak), `cost_of_inaction`, `offer` (use my link before creating an account; button), `end_screen`.
 
@@ -27,7 +27,24 @@ Honest-segments rule: if one product wins every segment, record `video.single_wi
 
 ## LINE and voice (R-VOICE)
 
-LINE: within `line_max_sentences` and `line_max_words`. Only text in the LINE is spoken. Banned phrases and uncontracted forms are in config. Contractions required. No semicolons, no em-dash chains. Every LINE that delivers a stat, price, verdict or hook is `short_line_min_words` to `short_line_max_words` words, one idea. Never two long explanation LINEs back to back; break with a short one every 2-3 scenes. Insert `[BEAT]` where a pause belongs.
+LINE: within `line_max_sentences` and `line_max_words`. Only text in the LINE is spoken. Banned phrases, banned patterns and uncontracted forms are in config. Contractions required. No semicolons, no em-dash chains. A LINE that carries a number, a price or a verdict is one plain idea of `short_line_min_words` to `short_line_max_words` words. Insert `[BEAT]` where a pause belongs. `lint.py` warns on two LINEs in a row over `long_line_words`, on more than `staccato_run_max` LINEs in a row of `staccato_line_words` or fewer, and on two scenes in a row that open on the same word.
+
+The narration is one small-business owner telling another what he found, out loud. Write each scene the way you'd say it to someone standing next to you, then check it against these.
+
+- **Mixed lengths.** In any five sentences, one is under 6 words and one is over 14. Three sentences in a row of about the same length get rewritten, and so do three short ones in a row.
+- **Joined, not stacked.** Sentences connect with "so", "but", "because", "which means" and "and". A scene is a short chain of reasons, never a pile of separate statements.
+- **A number gets a plain sentence of its own.** That sentence does one job and runs as long as it takes to say it clearly: "The Starter plan is $97 a month."
+- **You and your, present tense.** The viewer is in the sentence, doing the thing.
+- **Named things.** Each sentence names a screen, a price, a job or a person, or it moves the viewer to the next one. A sentence that would be just as true in a video about any other software is cut.
+- **Different openings.** No two scenes in a row start with the same word, and at most one scene in four starts with a question.
+
+These shapes make a script sound machine-written, so none of them is used: three adjectives or benefits in a row ("fast, simple and cheap"), a pair like "It's X. Not Y." or "It isn't X, it's Y", a question answered in the next breath ("The result? One bill."), a closing line that sums up the scene it ends, a run of one-word or two-word fragments, hype words stacked on a noun, and a banned word swapped for its cousin ("seamless" to "smooth"). "Here's..." opens at most two LINEs in a video.
+
+Sounds machine-written: "GoHighLevel starts at $97. That's not cheap. But it replaces your tools. CRM. Email. The result? One bill."
+
+Sounds right: "The Starter plan is $97 a month. That sounds like a lot until you add up what you already pay for a CRM and an email tool, so pull up those two bills before you decide."
+
+The samples show rhythm only. Every fact in a script comes from the locked facts or the fact sheet.
 
 ## Visual rules: the pipeline's shot types
 

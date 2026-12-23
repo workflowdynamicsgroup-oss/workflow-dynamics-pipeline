@@ -231,6 +231,7 @@ def check_voice(R, ctx):
 def check_rhythm(R, ctx):
     cfg, tl = ctx["cfg"], ctx["tl"]
     lim = cfg["limits"]
+    lo, hi = lim["short_line_min_words"], lim["short_line_max_words"]
     bad = []
     for s in tl:
         sc = s["scene"]
@@ -239,15 +240,39 @@ def check_rhythm(R, ctx):
         has_num = bool(c.number_tokens(sc["line"]))
         if has_num or sc["section"] == "verdict":
             written = c.count_words(sc["line"])
-            if not (lim["short_line_min_words"] <= written <= lim["short_line_max_words"]):
+            if not (lo <= written <= hi):
                 bad.append(f"{s['id']} ({written}w)")
-    R.add("R-VOICE", not bad, "stat, price, and verdict LINEs are 3-8 words" if not bad else f"stat/price/verdict LINEs outside 3-8 words: {bad}")
+    R.add("R-VOICE", not bad, f"stat, price, and verdict LINEs are {lo}-{hi} words" if not bad
+          else f"stat/price/verdict LINEs outside {lo}-{hi} words: {bad}")
+    long_w = lim.get("long_line_words", hi * 2)
     long_run = []
     for a, b in zip(tl, tl[1:]):
-        if a["words"] > lim["short_line_max_words"] * 2 and b["words"] > lim["short_line_max_words"] * 2:
+        if a["words"] > long_w and b["words"] > long_w:
             long_run.append(f"{a['id']}-{b['id']}")
     R.add("R-VOICE", len(long_run) <= 1, "no long explanatory LINEs back to back" if len(long_run) <= 1
           else f"back-to-back long LINEs: {long_run[:6]}", severity="warn")
+    # A run of very short LINEs is the choppy beat that reads as machine-written.
+    st_w, st_max = lim.get("staccato_line_words", 6), lim.get("staccato_run_max", 3)
+    runs, cur = [], []
+    for s in tl:
+        if c.count_words(s["scene"]["line"]) <= st_w:
+            cur.append(s["id"])
+        else:
+            if len(cur) > st_max:
+                runs.append(f"{cur[0]}-{cur[-1]}")
+            cur = []
+    if len(cur) > st_max:
+        runs.append(f"{cur[0]}-{cur[-1]}")
+    R.add("R-VOICE", not runs, f"no run of more than {st_max} LINEs of {st_w} words or fewer" if not runs
+          else f"choppy runs of short LINEs: {runs[:6]}", severity="warn")
+    # Two scenes in a row opening on the same word.
+    def first_word(line):
+        m = re.search(r"[A-Za-z0-9']+", line.replace(c.BEAT, " "))
+        return m.group(0).lower() if m else ""
+    same = [f"{a['id']}-{b['id']}" for a, b in zip(tl, tl[1:])
+            if first_word(a["scene"]["line"]) and first_word(a["scene"]["line"]) == first_word(b["scene"]["line"])]
+    R.add("R-VOICE", not same, "no two scenes in a row open on the same word" if not same
+          else f"scenes in a row opening on the same word: {same[:6]}", severity="warn")
 
 
 def check_open_close(R, ctx):
