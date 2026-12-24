@@ -1,0 +1,8 @@
+1	c1-1a	3d-render
+2	c1-1b	3d-render
+3	c1-5a	isometric-glow
+4	c1-5b	isometric-glow
+5	c1-6a	3d-render
+6	c1-6b	3d-render
+7	c1-7a	isometric-glow
+8	c1-7b	3d-render
