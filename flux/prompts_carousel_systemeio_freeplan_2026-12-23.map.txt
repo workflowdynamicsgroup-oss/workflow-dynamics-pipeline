@@ -1,0 +1,10 @@
+1	c1-1a	3d-render
+2	c1-1b	3d-render
+3	c1-2a	circuit-macro
+4	c1-2b	isometric-glow
+5	c1-5a	3d-render
+6	c1-5b	isometric-glow
+7	c1-6a	isometric-glow
+8	c1-6b	3d-render
+9	c1-7a	3d-render
+10	c1-7b	3d-render
