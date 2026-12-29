@@ -21,6 +21,8 @@ export type ChartProps = {
   groups?: {label: string; n: number; color: string; at: number}[];
   value?: string;
   label?: string;
+  size?: number; // text size in px, for a long request or many bars
+  max?: number; // bar scale top, for example 5 for a rating out of 5
 };
 
 const FONT = 'Inter, Arial, sans-serif';
@@ -64,11 +66,11 @@ const Request: React.FC<{c: ChartProps}> = ({c}) => {
   const words = c.words ?? [];
   return (
     <Panel>
-      <div style={{display: 'flex', alignItems: 'center', gap: 18, marginBottom: 34}}>
+      <div style={{display: 'flex', alignItems: 'center', gap: 18, marginBottom: c.size ? 22 : 34}}>
         <div style={{width: 22, height: 22, borderRadius: 11, background: '#FF7A59'}} />
         <div style={{fontSize: 34, fontWeight: 700, opacity: 0.8}}>{c.title}</div>
       </div>
-      <div style={{fontSize: 66, fontWeight: 800, lineHeight: 1.36, letterSpacing: -1.2}}>
+      <div style={{fontSize: c.size ?? 66, fontWeight: 800, lineHeight: 1.36, letterSpacing: -1.2}}>
         {words.map((w, i) => {
           if (t < w.at) return null;
           const on = lit && w.tag && lit.tag.split(',').includes(w.tag);
@@ -145,20 +147,21 @@ const num = (display: string, p: number) => {
 const HBars: React.FC<{c: ChartProps; max?: number}> = ({c, max}) => {
   const t = useT();
   const bars = c.bars ?? [];
-  const m = max ?? Math.max(...bars.map((b) => b.value));
+  const m = max ?? c.max ?? Math.max(...bars.map((b) => b.value));
+  const few = bars.length < 3; // four bars need shorter rows to stay inside the panel
   return (
     <Panel>
       <Title c={c} />
-      <div style={{display: 'flex', flexDirection: 'column', gap: 46, marginTop: 56}}>
+      <div style={{display: 'flex', flexDirection: 'column', gap: few ? 46 : 24, marginTop: few ? 56 : 30}}>
         {bars.map((b, i) => {
           const p = interpolate(t, [b.at, b.at + 1.1], [0, 1], ease);
           return (
             <Pop key={i} at={b.at - 0.15}>
-              <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 14}}>
-                <span style={{fontSize: 50, fontWeight: 700}}>{b.label}</span>
-                <span style={{fontSize: 84, fontWeight: 900, color: b.color, letterSpacing: -3}}>{num(b.display, p)}</span>
+              <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: few ? 14 : 6}}>
+                <span style={{fontSize: few ? 50 : 42, fontWeight: 700}}>{b.label}</span>
+                <span style={{fontSize: few ? 84 : 58, fontWeight: 900, color: b.color, letterSpacing: few ? -3 : -1}}>{num(b.display, p)}</span>
               </div>
-              <div style={{height: 54, borderRadius: 27, background: 'rgba(255,255,255,0.12)', overflow: 'hidden'}}>
+              <div style={{height: few ? 54 : 34, borderRadius: 27, background: 'rgba(255,255,255,0.12)', overflow: 'hidden'}}>
                 <div style={{height: '100%', width: `${Math.max(1.4, (b.value / m) * 100) * p}%`, borderRadius: 27, background: b.color, boxShadow: `0 0 34px ${b.color}`}} />
               </div>
             </Pop>
