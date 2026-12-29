@@ -291,10 +291,11 @@ const DisclosureLayer: React.FC<{text: string; windows: number[][]; vertical: bo
         textAlign: 'center',
         color: '#fff',
         fontFamily: 'Arial, sans-serif',
-        fontSize: vertical ? 28 : 30,
+        fontSize: vertical ? 28 : 48,
+        fontWeight: vertical ? 400 : 700,
       }}
     >
-      <span style={{background: 'rgba(11,31,58,0.75)', padding: '6px 20px', borderRadius: 8, textShadow: 'none'}}>{text}</span>
+      <span style={{background: vertical ? 'rgba(11,31,58,0.75)' : 'rgba(11,31,58,0.95)', padding: vertical ? '6px 20px' : '12px 32px', borderRadius: 8, textShadow: 'none'}}>{text}</span>
     </div>
   );
 };
