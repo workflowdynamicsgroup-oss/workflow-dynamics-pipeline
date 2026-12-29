@@ -53,7 +53,7 @@ export const StatCard: React.FC<{stat: StatProps}> = ({stat}) => {
   const rise = interpolate(frame, [6, 22], [18, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const fadeIn = interpolate(frame, [6, 22], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   return (
-    <Frame stat={stat} style={{justifyContent: 'center', alignItems: 'center', padding: 80, textAlign: 'center'}}>
+    <Frame stat={stat} style={{justifyContent: 'center', alignItems: 'center', padding: 80, paddingTop: 80 + 2 * (stat.drop ?? 0), textAlign: 'center'}}>
       <div style={{fontSize: stat.value.length > 36 ? 84 : stat.value.length > 24 ? 100 : stat.value.length > 14 ? 124 : 160, lineHeight: 1.08, maxWidth: 1700, fontWeight: 900, color: stat.bg ? t.win : t.accent, transform: `scale(${pop})`, textShadow: stat.bg ? '0 4px 24px rgba(0,0,0,0.45)' : undefined}}>
         {stat.value.length > 24 ? stat.value : countUp(stat.value, progress)}
       </div>
