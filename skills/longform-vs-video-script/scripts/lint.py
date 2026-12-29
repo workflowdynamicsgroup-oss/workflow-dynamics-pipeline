@@ -211,8 +211,9 @@ def check_voice(R, ctx):
             if rx.search(blob):
                 hits.append(f"{s['id']}: {p}")
         for rx in cfg.get("banned_regex", []):
-            if re.search(rx, blob):
-                hits.append(f"{s['id']}: pattern {rx}")
+            m = re.search(rx, blob)
+            if m:
+                hits.append(f"{s['id']}: {m.group(0)[:60]}")
         if ";" in sc["line"] or any(";" in t for t in scene_texts(sc)):
             semis.append(s["id"])
         if len(re.findall(r"[—–]", sc["line"])) > 1 or "--" in sc["line"]:
