@@ -40,7 +40,7 @@ The narration is one small-business owner telling another what he found, out lou
 - **Named things.** Each sentence names a screen, a price, a job or a person, or it moves the viewer to the next one. A sentence that would be just as true in a video about any other software is cut.
 - **Different openings.** No two scenes in a row start with the same word, and at most one scene in four starts with a question.
 
-These shapes make a script sound machine-written, so none of them is used: three adjectives or benefits in a row ("fast, simple and cheap"), a pair like "It's X. Not Y." or "It isn't X, it's Y", a question answered in the next breath ("The result? One bill."), a closing line that sums up the scene it ends, a run of one-word or two-word fragments, hype words stacked on a noun, and a banned word swapped for its cousin ("seamless" to "smooth"). "Here's..." opens at most two LINEs in a video.
+These shapes make a script sound machine-written, so none of them is used: three adjectives or benefits in a row ("fast, simple and cheap"), a pair like "It's X. Not Y." or "It isn't X, it's Y", a question answered in the next breath ("The result? One bill."), a closing line that sums up the scene it ends, a run of one-word or two-word fragments, hype words stacked on a noun, a correction of something nobody said ("rather than", "isn't about"), a line that tells the viewer something matters in place of the fact that shows it ("this matters", "why this matters"), and a banned word swapped for its cousin ("seamless" to "smooth"). "Here's..." opens at most two LINEs in a video.
 
 Sounds machine-written: "GoHighLevel starts at $97. That's not cheap. But it replaces your tools. CRM. Email. The result? One bill."
 

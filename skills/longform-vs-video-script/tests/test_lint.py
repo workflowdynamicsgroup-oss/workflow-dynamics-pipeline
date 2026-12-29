@@ -230,6 +230,20 @@ def apify_spend_over_cap(src):
 CASES.append(("banned_phrase", "R-VOICE", None, banned))
 
 
+def banned_word_form(src):
+    scene(src, "Problem 1")["line"] = "You're leveraging two tools here, so pull up both bills before you decide which one stays."
+
+
+CASES.append(("banned_word_any_form", "R-VOICE", None, banned_word_form))
+
+
+def banned_rather_than(src):
+    scene(src, "Problem 1")["line"] = "You pay per message rather than a flat fee, so check last month's count before you pick a plan."
+
+
+CASES.append(("banned_rather_than", "R-VOICE", None, banned_rather_than))
+
+
 def main():
     base = make_fixture.make()
     R0 = lint_src(base)

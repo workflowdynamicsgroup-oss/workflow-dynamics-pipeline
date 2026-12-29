@@ -92,10 +92,10 @@ def make(ghl=False):
     add("problem", "Problem 1", "You're choosing the system your business runs on, not just another tool you can drop next month. Pick badly and you'll feel it in every launch, every follow-up, and every invoice for a year.", chapter="The real decision",
         plan=[{"tag": "GEN-STILL", "prompt_id": "f1"}])
     add("problem", "Problem 2", "A wrong pick costs five hours a week.", _stat={"value": "5 hrs / week", "label": "Time lost to a poor fit", "source": "Fixture estimate, not a measured figure"})
-    add("problem", "Problem 3", "And the bill grows quietly, [BEAT] one add-on at a time, until the cheap plan isn't cheap anymore.")
+    add("problem", "Problem 3", "And the bill keeps growing, [BEAT] one add-on at a time, until the cheap plan isn't cheap anymore.")
     add("problem", "Problem 4", "The question isn't which tool is better. It's which tool fits the way you actually work, day after day.")
     add("problem", "Problem 5", "Think about your week. Where do leads come in, who follows up, and what happens when you're offline for two days?")
-    add("problem", "Problem 6", "A good system answers all three without you touching it. A bad one quietly adds a new chore every month.")
+    add("problem", "Problem 6", "A good system answers all three without you touching it. A bad one hands you a new chore every month.")
     add("problem", "Problem 6b", "Most buyers also forget the handoff. When a helper joins, can they find the pipeline, the pages, and the follow-ups in under an hour?")
     add("problem", "Problem 6c", "Then there's reporting. If you can't see which page or message brought a customer in, you can't tell what's working, and you end up guessing with your budget.")
     add("problem", "Problem 6d", "Good tools make that visible without a spreadsheet. Weak ones leave you exporting files every Friday and hoping the numbers match.")
