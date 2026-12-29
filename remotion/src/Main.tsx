@@ -30,7 +30,8 @@ const Push: React.FC<{id: string; amount?: number; children: React.ReactNode}> =
   const zoomIn = h % 2 === 0;
   const drift = (h % 3 === 0 ? -1 : h % 3 === 1 ? 1 : 0) * 1.5;
   const t = interpolate(frame, [0, durationInFrames], [0, 1], {extrapolateRight: 'clamp'});
-  const scale = zoomIn ? 1 + amount * t : 1 + amount * (1 - t);
+  // The extra 1.6% keeps the sideways drift (0.75% at most) from showing past the edge of the picture.
+  const scale = (zoomIn ? 1 + amount * t : 1 + amount * (1 - t)) + 0.016;
   const tx = drift * (t - 0.5);
   return (
     <AbsoluteFill style={{overflow: 'hidden'}}>
