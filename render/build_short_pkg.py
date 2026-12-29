@@ -43,7 +43,7 @@ if problems:
 man = []
 for s in shots:
     if s["kind"] == "stat": continue
-    folder, ext = {"wan": ("clips", "mp4"), "broll": ("broll", "mp4"), "screen": ("assets", "png"), "still": ("stills", "png"), "picture": ("assets", "png")}[s["kind"]]
+    folder, ext = {"wan": ("clips", "mp4"), "broll": ("broll", "mp4"), "clip": ("clips", "mp4"), "screen": ("assets", "png"), "still": ("stills", "png"), "picture": ("assets", "png")}[s["kind"]]
     man.append({"dest": f"{folder}/{s['id']}.{ext}", "key": keys[s["id"]]})
 json.dump(man, open(os.path.join(out, "manifest.json"), "w"), indent=1)
 shutil.copyfile(os.path.join(work, f"voice/t{n}-dry.wav"), os.path.join(out, "narration.wav"))

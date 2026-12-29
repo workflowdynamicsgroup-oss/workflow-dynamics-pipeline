@@ -1,0 +1,10 @@
+photo_1.png 1:S2b
+photo_2.png 1:S3a
+photo_3.png 1:S3b
+photo_4.png 1:S6a
+photo_5.png 1:S7a
+photo_6.png 2:S2b
+photo_7.png 2:S3a
+photo_8.png 2:S6a
+photo_9.png 2:S6b
+photo_10.png 2:S7a
