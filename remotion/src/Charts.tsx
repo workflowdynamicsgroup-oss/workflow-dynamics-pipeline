@@ -22,6 +22,7 @@ export type ChartProps = {
   value?: string;
   label?: string;
   size?: number; // text size in px, for a long request or many bars
+  srcLeft?: number; // left edge of the source line, to clear the avatar
   max?: number; // bar scale top, for example 5 for a rating out of 5
 };
 
@@ -58,7 +59,7 @@ const Panel: React.FC<{style?: React.CSSProperties; children: React.ReactNode}> 
   <div style={{position: 'absolute', left: 130, right: 130, top: 90, height: 760, borderRadius: 36, background: 'rgba(9,17,44,0.90)', border: '2px solid rgba(255,255,255,0.16)', boxShadow: '0 30px 90px rgba(0,0,0,0.45)', padding: '52px 70px', color: '#fff', fontFamily: FONT, boxSizing: 'border-box', overflow: 'hidden', ...style}}>{children}</div>
 );
 const Title: React.FC<{c: ChartProps}> = ({c}) => (c.title ? <Pop at={c.titleAt ?? 0.1} style={{fontSize: 58, fontWeight: 900, letterSpacing: -1.5, lineHeight: 1.1}}>{c.title}</Pop> : null);
-const Source: React.FC<{c: ChartProps}> = ({c}) => (c.source ? <div style={{position: 'absolute', left: 70, right: 70, bottom: 26, fontSize: 25, opacity: 0.7}}>{c.source}</div> : null);
+const Source: React.FC<{c: ChartProps}> = ({c}) => (c.source ? <div style={{position: 'absolute', left: c.srcLeft ?? 70, right: 70, bottom: 26, fontSize: 25, opacity: 0.7}}>{c.source}</div> : null);
 
 const Request: React.FC<{c: ChartProps}> = ({c}) => {
   const t = useT();
@@ -178,7 +179,7 @@ const VBars: React.FC<{c: ChartProps; floor: number}> = ({c, floor}) => {
   const t = useT();
   const frame = useCurrentFrame();
   const bars = c.bars ?? [];
-  const max = Math.max(...bars.map((b) => b.value));
+  const max = c.max ?? Math.max(...bars.map((b) => b.value));
   const H = 420;
   const mark = (c.marks ?? []).find((k) => t >= k.from && t < k.to);
   const many = bars.length > 6;

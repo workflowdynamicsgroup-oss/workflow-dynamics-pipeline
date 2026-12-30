@@ -218,7 +218,7 @@ const ShotText: React.FC<{shot: ShotProps; vertical: boolean}> = ({shot, vertica
                 ...(shot.headline ? {color: '#0A1430', fontFamily: 'Inter, Arial, sans-serif', fontWeight: 900, letterSpacing: -4} : {}),
                 padding: shot.headline ? '10px 44px' : '8px 22px',
                 borderRadius: shot.headline ? 24 : 10,
-                fontSize: shot.headline ? 118 : vertical ? 54 : 56,
+                fontSize: shot.headline ? (l.length > 24 ? 106 : 118) : vertical ? 54 : 56,
                 lineHeight: 1.15,
               }}
             >
