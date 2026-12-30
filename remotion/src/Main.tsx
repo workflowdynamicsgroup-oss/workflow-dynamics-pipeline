@@ -98,7 +98,7 @@ const Hook: React.FC<{h: {top: string; big: string}}> = ({h}) => {
   const n = h.top.length;
   return (
     <div style={{position: 'absolute', left: 40, right: 65, top: 384, textAlign: 'center', transform: `scale(${pop})`, fontFamily: 'Arial, sans-serif'}}>
-      <div style={{fontSize: n > 24 ? 50 : 62, fontWeight: 900, color: '#fff', textShadow: '0 4px 18px rgba(0,0,0,0.7)', whiteSpace: 'nowrap', lineHeight: 1.2}}>{h.top}</div>
+      <div><span style={{display: 'inline-block', fontSize: n > 24 ? 50 : n > 20 ? 58 : 62, fontWeight: 900, color: '#fff', background: 'rgba(11,31,58,0.9)', padding: '2px 22px', borderRadius: 14, whiteSpace: 'nowrap', lineHeight: 1.2}}>{h.top}</span></div>
       <div style={{display: 'inline-block', marginTop: 10, fontSize: h.big.length > 12 ? 92 : 118, fontWeight: 900, color: '#0A1430', background: '#FFD60A', padding: '0 40px', borderRadius: 20, lineHeight: 1.2}}>{h.big}</div>
     </div>
   );
