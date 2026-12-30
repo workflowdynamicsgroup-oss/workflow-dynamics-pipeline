@@ -74,7 +74,7 @@ const Panel: React.FC<{shot: ShotProps}> = ({shot}) => {
   const frame = useCurrentFrame();
   const {fps, durationInFrames} = useVideoConfig();
   const p = shot.panel!;
-  const W = 1000;
+  const W = p.width ?? 1000;
   const k = W / p.w;
   const pop = interpolate(frame, [0, 7, 12], [0.86, 1.03, 1], {extrapolateRight: 'clamp'});
   const push = interpolate(frame, [0, durationInFrames], [1, 1.05], {extrapolateRight: 'clamp'});
@@ -84,7 +84,7 @@ const Panel: React.FC<{shot: ShotProps}> = ({shot}) => {
     <AbsoluteFill style={{backgroundColor: '#0B1F3A'}}>
       {p.bg ? <Push id={shot.id} amount={0.12}><Img src={staticFile(p.bg)} style={{width: '100%', height: '100%', objectFit: 'cover'}} /></Push> : null}
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(8,22,48,0.55) 0%, rgba(8,22,48,0.72) 45%, rgba(8,22,48,0.6) 100%)'}} />
-      <div style={{position: 'absolute', left: 40, top: p.top ?? 850, width: W, height: p.h * k, overflow: 'hidden', borderRadius: 24, border: '4px solid rgba(255,255,255,0.85)', boxShadow: '0 24px 70px rgba(0,0,0,0.55)', transform: `scale(${pop * push})`, boxSizing: 'content-box', marginLeft: -4}}>
+      <div style={{position: 'absolute', left: 540 - W / 2, top: p.top ?? 850, width: W, height: p.h * k, overflow: 'hidden', borderRadius: 24, border: '4px solid rgba(255,255,255,0.85)', boxShadow: '0 24px 70px rgba(0,0,0,0.55)', transform: `scale(${pop * push})`, boxSizing: 'content-box', marginLeft: -4}}>
         <OffthreadVideo src={staticFile(shot.src)} muted playbackRate={shot.rate ?? 1} style={{position: 'absolute', left: -p.x * k, top: -p.y * k, width: p.srcW * k, maxWidth: 'none'}} />
         {r ? <div style={{position: 'absolute', left: (r.x - p.x) * k, top: (r.y - p.y) * k, width: r.w * k, height: r.h * k, border: '7px solid #FFD60A', borderRadius: 14, boxShadow: '0 0 26px rgba(255,214,10,0.8)', opacity: ringT, transform: `scale(${1.25 - 0.25 * ringT})`, boxSizing: 'border-box'}} /> : null}
       </div>
@@ -99,7 +99,7 @@ const Hook: React.FC<{h: {top: string; big: string}}> = ({h}) => {
   return (
     <div style={{position: 'absolute', left: 40, right: 65, top: 384, textAlign: 'center', transform: `scale(${pop})`, fontFamily: 'Arial, sans-serif'}}>
       <div style={{fontSize: n > 24 ? 50 : 62, fontWeight: 900, color: '#fff', textShadow: '0 4px 18px rgba(0,0,0,0.7)', whiteSpace: 'nowrap', lineHeight: 1.2}}>{h.top}</div>
-      <div style={{display: 'inline-block', marginTop: 10, fontSize: 118, fontWeight: 900, color: '#0A1430', background: '#FFD60A', padding: '0 40px', borderRadius: 20, lineHeight: 1.2}}>{h.big}</div>
+      <div style={{display: 'inline-block', marginTop: 10, fontSize: h.big.length > 12 ? 92 : 118, fontWeight: 900, color: '#0A1430', background: '#FFD60A', padding: '0 40px', borderRadius: 20, lineHeight: 1.2}}>{h.big}</div>
     </div>
   );
 };
