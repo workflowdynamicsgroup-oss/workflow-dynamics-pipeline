@@ -1,0 +1,13 @@
+photo_1.png T1S2a
+photo_2.png T1S3a
+photo_3.png T1S5a
+photo_4.png T2S2b
+photo_5.png T2S3a
+photo_6.png T2S4a
+photo_7.png T2S5a
+photo_8.png T3S3a
+photo_9.png T3S4a
+photo_10.png T3S5a
+photo_11.png T4S2a
+photo_12.png T4S4a
+photo_13.png T4S5b

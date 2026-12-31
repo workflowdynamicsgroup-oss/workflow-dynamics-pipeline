@@ -5,7 +5,7 @@ Usage: python3 pipeline/parse_script.py SCRIPT.md OUT_shots.json [--short]
 Fails on any missing stat source, unknown tag, or non-still shot over 5.0 s (B-roll over 8.0 s), or a still/stat outside 9-16 s.
 With --short (a 9:16 Short): a stat card runs 2-6 s and a GEN-STILL runs 2-5 s.
 A stat block may carry: Backdrop: <GEN-STILL shot id> (that still fills the frame, dimmed, behind the chart).
-A stat block may carry: Bars: Label|value|display|win, Label|value|display  (exactly 2 items, at most one win).
+A stat block may carry: Bars: Label|value|display|win, Label|value|display  (2 to 5 items, at most one win).
 """
 import json, re, sys
 
@@ -67,8 +67,8 @@ for i, line in enumerate(lines):
                 except ValueError:
                     errors.append(f"{sid}: Bars value '{parts[1]}' is not a number"); continue
                 bars.append({"label": parts[0], "value": num, "display": parts[2], "win": len(parts) > 3 and parts[3] == "win"})
-            if len(bars) != 2 or sum(b["win"] for b in bars) > 1:
-                errors.append(f"{sid}: Bars needs exactly 2 items and at most one win")
+            if not 2 <= len(bars) <= 5 or sum(b["win"] for b in bars) > 1:
+                errors.append(f"{sid}: Bars needs 2 to 5 items and at most one win")
             shot["stat"]["bars"] = bars
     shots.append(shot)
 

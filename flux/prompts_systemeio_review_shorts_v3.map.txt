@@ -1,0 +1,4 @@
+photo_1.png T1S6a
+photo_2.png T2S6a
+photo_3.png T3S6b
+photo_4.png spare

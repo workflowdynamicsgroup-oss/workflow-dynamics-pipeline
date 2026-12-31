@@ -3,7 +3,7 @@ Usage: python3 pipeline/check_short.py SHORT.md FACTS.md --destination video|pag
 Runs parse_script.py --short first, then: noun per shot, abstract cap, Scene 1 tags, generated/stock shot length,
 stat numbers found in the fact sheet, older footage never carries prices, generated shots never describe a product
 interface or name a product, no generated shot where the line says "inside" or "click", GEN-VIDEO and ASSET-SHOT caps,
-one CTA that matches the destination. Prints SHORT_CHECK_OK or SHORT_CHECK_FAILED with one line per failure.
+total length 20 to 35 s (Brody, 2026-12-31), spoken words that fit it, the hook opening, a real screen, chart or still inside the first 5 s, one CTA that matches the destination. Prints SHORT_CHECK_OK or SHORT_CHECK_FAILED with one line per failure.
 """
 import argparse, os, re, subprocess, sys, tempfile
 
@@ -63,8 +63,12 @@ for sc, sh in all_shots:
             errors.append(f"{sid}: abstract shot in Scene 1")
     elif tag in GEN and noun not in sc["line"].lower():
         errors.append(f"{sid}: noun '{noun}' is not in the scene's LINE")
-    if tag in ("B-ROLL", "GEN-VIDEO", "GEN-STILL") and sh["dur"] > 3 and tag != "GEN-VIDEO":
-        errors.append(f"{sid}: generated or stock shot over 3 s")
+    if tag == "B-ROLL" and sh["dur"] > 3:
+        errors.append(f"{sid}: stock shot over 3 s")
+    if tag == "GEN-STILL" and sh["dur"] > 5:
+        errors.append(f"{sid}: still over 5 s")
+    if tag == "B-ROLL" and sc["n"] in (1, 2):
+        errors.append(f"{sid}: B-roll in Scene {sc['n']}, the opening must be a generated clip, a still or a chart")
     if tag in GEN:
         if UI_WORDS.search(sh["desc"]):
             errors.append(f"{sid}: generated or stock description names interface ({UI_WORDS.search(sh['desc']).group(0)})")
@@ -73,10 +77,8 @@ for sc, sh in all_shots:
                 errors.append(f"{sid}: generated or stock description names a product ({p})")
         if re.search(r"\b(inside|you click|click on)\b", sc["line"], re.I):
             errors.append(f"{sid}: generated shot in a scene whose LINE says inside or click")
-    if sc["n"] == 1 and tag in ("B-ROLL", "GEN-VIDEO"):
-        errors.append(f"{sid}: Scene 1 must open on a stat card, a real capture or a concept picture, not {tag}")
     if tag == "STAT":
-        for n in re.findall(r"\$?\d[\d,.]*", " ".join(sh["block"])):
+        for n in re.findall(r"\$?\d[\d,.]*", " ".join(b for b in sh["block"] if not b.startswith("Backdrop:"))):
             if n.strip(".,") not in facts:
                 errors.append(f"{sid}: {n} is not in the fact sheet")
     if tag in ("ASSET-SHOT", "ASSET-CLIP") and sh["extra"].get("SCREEN-AGE", "").startswith("older"):
@@ -89,10 +91,27 @@ if abstract > 1:
 count = lambda t: sum(1 for _, sh in all_shots if sh["tag"] == t)
 if count("GEN-VIDEO") > 2:
     errors.append(f"{count('GEN-VIDEO')} GEN-VIDEO shots, at most 2")
-if count("ASSET-SHOT") > 2:
-    errors.append(f"{count('ASSET-SHOT')} ASSET-SHOT shots, at most 2")
-if not 1 <= count("STAT") <= 3:
-    errors.append(f"{count('STAT')} STAT cards, need 1 to 3")
+if count("ASSET-SHOT") > 4:
+    errors.append(f"{count('ASSET-SHOT')} ASSET-SHOT shots, at most 4")
+if count("B-ROLL") > 2:
+    errors.append(f"{count('B-ROLL')} B-ROLL shots, at most 2 (3 only with Brody's yes)")
+end = max((int(m.group(3)) * 60 + int(m.group(4)) for m in (SHOT.match(l.strip()) for l in text.splitlines()) if m), default=0)
+if not 20 <= end <= 35:
+    errors.append(f"the Short is {end} s, it must be 20 to 35 s")
+words = sum(len(re.findall(r"[A-Za-z0-9$%'\u2019.,-]*[A-Za-z0-9][A-Za-z0-9$%'\u2019.,-]*", s["line"])) for s in scenes)
+if not 60 <= words <= 112:
+    errors.append(f"{words} spoken words, 60 to 112 fit 20 to 35 s at about 190 words a minute")
+if len(scenes) < 3 or len(scenes) > 6:
+    errors.append(f"{len(scenes)} scenes, use 3 to 6")
+first = scenes[0]["shots"][0] if scenes and scenes[0]["shots"] else None
+if first and first["tag"] in ("GEN-VIDEO", "B-ROLL"):
+    errors.append(f"{first['id']}: the first picture is {first['tag']}, use a real screen, a chart or a still")
+if len(scenes) > 1:
+    sc2 = scenes[1]["shots"]
+    if sc2 and sum(sh["dur"] for sh in scenes[0]["shots"]) > 5:
+        errors.append("the result (Scene 2) starts after 0:05")
+if not 2 <= count("STAT") <= 4:
+    errors.append(f"{count('STAT')} STAT cards, need 2 to 4")
 
 last = scenes[-1]["line"] if scenes else ""
 if re.search(r"click (below|the link)", last, re.I):

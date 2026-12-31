@@ -45,7 +45,7 @@ const countUp = (display: string, progress: number): string => {
 
 export const StatCard: React.FC<{stat: StatProps}> = ({stat}) => {
   const frame = useCurrentFrame();
-  const {fps} = useVideoConfig();
+  const {fps, width} = useVideoConfig();
   const t = themeOf(stat);
   const grow = Math.round(fps * 0.9);
   const progress = interpolate(frame, [4, 4 + grow], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
@@ -53,8 +53,8 @@ export const StatCard: React.FC<{stat: StatProps}> = ({stat}) => {
   const rise = interpolate(frame, [6, 22], [18, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const fadeIn = interpolate(frame, [6, 22], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   return (
-    <Frame stat={stat} style={{justifyContent: 'center', alignItems: 'center', padding: 80, paddingTop: 80 + 2 * (stat.drop ?? 0), textAlign: 'center'}}>
-      <div style={{fontSize: stat.value.length > 36 ? 84 : stat.value.length > 24 ? 100 : stat.value.length > 14 ? 124 : 160, lineHeight: 1.08, maxWidth: 1700, fontWeight: 900, color: stat.bg ? t.win : t.accent, transform: `scale(${pop})`, textShadow: stat.bg ? '0 4px 24px rgba(0,0,0,0.45)' : undefined}}>
+    <Frame stat={stat} style={{justifyContent: 'center', alignItems: 'center', padding: 80, paddingTop: stat.drop ? 80 + 2 * stat.drop : width < 1200 ? 280 : 80, textAlign: 'center'}}>
+      <div style={{fontSize: Math.min(stat.value.length > 36 ? 84 : stat.value.length > 24 ? 100 : stat.value.length > 14 ? 124 : 160, width < 1200 ? Math.floor((2 * (width - 160)) / (stat.value.length * 0.78)) : 999), lineHeight: 1.08, maxWidth: 1700, fontWeight: 900, color: stat.bg ? t.win : t.accent, transform: `scale(${pop})`, textShadow: stat.bg ? '0 4px 24px rgba(0,0,0,0.45)' : undefined}}>
         {stat.value.length > 24 ? stat.value : countUp(stat.value, progress)}
       </div>
       <div style={{height: 10, width: `${progress * 360}px`, borderRadius: 5, backgroundColor: t.accent, marginTop: 12}} />
@@ -139,7 +139,7 @@ export const CompareCard: React.FC<{stat: StatProps; vertical: boolean}> = ({sta
   );
 };
 
-// Head-to-head bars (exactly two) for a 9:16 Short. Content stays between y=850 and y=1170 and 65 px from both sides,
+// Bars (two to five rows, a price ladder or a head-to-head) for a 9:16 Short. Content stays between y=850 and y=1170 and 65 px from both sides,
 // which clears the avatar corner (y 380-542), a two-line caption band (top 640) and the disclosure line (about y=1180).
 export const VersusCard: React.FC<{stat: StatProps}> = ({stat}) => {
   const frame = useCurrentFrame();
@@ -150,25 +150,30 @@ export const VersusCard: React.FC<{stat: StatProps}> = ({stat}) => {
   const progress = interpolate(frame, [4, 4 + grow], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const popStart = 4 + grow;
   const pop = interpolate(frame, [popStart, popStart + 6, popStart + 12], [1, 1.07, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
-  const rowH = 104;
+  const n = Math.max(bars.length, 1);
+  const compact = n > 2;
+  const rowH = compact ? Math.floor(240 / n) : Math.min(104, Math.floor(290 / n));
+  const nameSize = compact ? 28 : 32;
+  const numSize = compact ? 38 : 44;
+  const barH = compact ? 20 : 26;
   const t = themeOf(stat);
   const barColor = (b: BarItem) => (b.win ? t.win : t.loser);
   return (
     <Frame stat={stat}>
-      <div style={{position: 'absolute', top: 850, left: 65, right: 65, height: 320}}>
-        <div style={{fontSize: 40, fontWeight: 800, opacity: 0.85}}>{stat.label}</div>
-        <div style={{fontSize: 24, opacity: 0.7, marginBottom: 14}}>{stat.source}</div>
+      <div style={{position: 'absolute', top: 850, left: 65, right: 65, height: 400}}>
+        <div style={{fontSize: compact ? 34 : 40, fontWeight: 800, opacity: 0.85}}>{stat.label}</div>
+        <div style={{fontSize: compact ? 22 : 24, opacity: 0.7, marginBottom: compact ? 8 : 14}}>{stat.source}</div>
         {bars.map((b, i) => {
           const widthPct = (b.value / max) * 100 * progress;
           const isWin = b.win && progress >= 1;
           return (
             <div key={i} style={{height: rowH, display: 'flex', flexDirection: 'column', justifyContent: 'center', transform: isWin ? `scale(${pop})` : undefined, transformOrigin: 'left center'}}>
-              <div style={{display: 'flex', justifyContent: 'space-between', fontSize: 32, fontWeight: 700, marginBottom: 8}}>
+              <div style={{display: 'flex', justifyContent: 'space-between', fontSize: nameSize, fontWeight: 700, marginBottom: compact ? 4 : 8}}>
                 <span>{b.label}</span>
-                <span style={{fontSize: 44, fontWeight: 900, color: b.win ? t.win : t.ink}}>{countUp(b.display, progress)}</span>
+                <span style={{fontSize: numSize, fontWeight: 900, color: b.win ? t.win : t.ink}}>{countUp(b.display, progress)}</span>
               </div>
-              <div style={{height: 26, borderRadius: 13, backgroundColor: t.track, overflow: 'hidden'}}>
-                <div style={{width: `${widthPct}%`, height: '100%', borderRadius: 13, backgroundColor: barColor(b), boxShadow: b.win && progress >= 1 && stat.bg ? '0 0 22px rgba(255,214,10,0.7)' : undefined}} />
+              <div style={{height: barH, borderRadius: barH / 2, backgroundColor: t.track, overflow: 'hidden'}}>
+                <div style={{width: `${widthPct}%`, height: '100%', borderRadius: barH / 2, backgroundColor: barColor(b), boxShadow: b.win && progress >= 1 && stat.bg ? '0 0 22px rgba(255,214,10,0.7)' : undefined}} />
               </div>
             </div>
           );
