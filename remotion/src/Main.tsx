@@ -114,6 +114,9 @@ const Shot: React.FC<{shot: ShotProps; format: string; grade?: boolean}> = ({sho
           {grade ? <Grade /> : null}
         </AbsoluteFill>
       );
+    case 'plain':
+      // plain charcoal behind a full-screen avatar
+      return <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 40%, #3A4150 0%, #2A2D34 70%)'}} />;
     case 'still':
       return <Still src={shot.src} id={shot.id} />;
     case 'picture':
@@ -160,6 +163,10 @@ const Shot: React.FC<{shot: ShotProps; format: string; grade?: boolean}> = ({sho
 export const Main: React.FC<VideoProps> = (p) => {
   const {fps} = useVideoConfig();
   const vertical = p.format === '9x16';
+  // while the avatar fills the frame the corner is empty, so captions are centered
+  const fullFrames = (p.avatarBlocks ?? []).filter((b) => b.mode === 'full' || b.mode === 'fullRight').map((b) => [toFrame(b.startSec, fps), toFrame(b.endSec, fps)]);
+  const rightFrames = (p.avatarBlocks ?? []).filter((b) => b.mode === 'fullRight').map((b) => [toFrame(b.startSec, fps), toFrame(b.endSec, fps)]);
+  const inRight = (sec: number) => !vertical && rightFrames.some(([a, b]) => toFrame(sec, fps) >= a && toFrame(sec, fps) < b);
   const disclosureFrames = p.disclosureWindowsSec.map(([a, b]) => [toFrame(a, fps), toFrame(b, fps)]);
   return (
     <AbsoluteFill style={{backgroundColor: '#000'}}>
@@ -171,7 +178,7 @@ export const Main: React.FC<VideoProps> = (p) => {
         return (
           <Sequence key={s.id} from={from} durationInFrames={Math.max(1, to - from)}>
             <Shot shot={s} format={p.format} grade={p.grade} />
-            <ShotText shot={s} vertical={vertical} />
+            <ShotText shot={s} vertical={vertical} leftColumn={inRight(s.startSec)} />
             {s.hook ? <Hook h={s.hook} /> : null}
           </Sequence>
         );
@@ -192,19 +199,19 @@ export const Main: React.FC<VideoProps> = (p) => {
         const to = toFrame(b.endSec, fps);
         return (
           <Sequence key={`avatar-${i}`} from={from} durationInFrames={Math.max(1, to - from)}>
-            <Avatar src={b.src} vertical={vertical} offsetFrames={toFrame(b.offsetSec ?? 0, fps)} />
+            <Avatar src={b.src} vertical={vertical} offsetFrames={toFrame(b.offsetSec ?? 0, fps)} mode={b.mode} />
           </Sequence>
         );
       })}
 
-      <Captions words={p.captions} vertical={vertical} />
+      <Captions words={p.captions} vertical={vertical} centerWhen={fullFrames} />
 
       {(p.ctaButtons ?? []).map((b, i) => {
         const from = toFrame(b.startSec, fps);
         const to = toFrame(b.endSec, fps);
         return (
           <Sequence key={`cta-${i}`} from={from} durationInFrames={Math.max(1, to - from)}>
-            <CtaButton text={b.text} vertical={vertical} />
+            <CtaButton text={b.text} vertical={vertical} leftColumn={inRight(b.startSec)} />
           </Sequence>
         );
       })}
@@ -213,6 +220,7 @@ export const Main: React.FC<VideoProps> = (p) => {
         text={p.disclosure}
         windows={disclosureFrames}
         vertical={vertical}
+        leftWhen={rightFrames}
       />
 
       <CornerTag text={p.cornerTag} vertical={vertical} hideWhen={disclosureFrames} />
@@ -222,7 +230,7 @@ export const Main: React.FC<VideoProps> = (p) => {
 
 // Per-shot on-screen text and the older-layout tag. The 9:16 position sits in the clear band
 // (y 900 to 1250), below the avatar corner and the caption band, inside the 65 px side margins.
-const ShotText: React.FC<{shot: ShotProps; vertical: boolean}> = ({shot, vertical}) => {
+const ShotText: React.FC<{shot: ShotProps; vertical: boolean; leftColumn?: boolean}> = ({shot, vertical, leftColumn}) => {
   const frame = useCurrentFrame();
   const pop = interpolate(frame, [0, 6], [0.8, 1], {extrapolateRight: 'clamp'});
   const lines = shot.overlay ?? [];
@@ -234,8 +242,9 @@ const ShotText: React.FC<{shot: ShotProps; vertical: boolean}> = ({shot, vertica
           style={{
             position: 'absolute',
             left: vertical ? 65 : 120,
-            right: vertical ? 130 : 120,
-            top: shot.overlayTop ?? (vertical ? 930 : 120),
+            right: vertical ? 130 : leftColumn ? 1010 : 120,
+            ...(leftColumn ? {left: 70} : {}),
+            top: shot.overlayTop ?? (vertical ? 930 : leftColumn ? 180 : 120),
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
@@ -255,7 +264,7 @@ const ShotText: React.FC<{shot: ShotProps; vertical: boolean}> = ({shot, vertica
                 ...(shot.headline ? {color: '#0A1430', fontFamily: 'Inter, Arial, sans-serif', fontWeight: 900, letterSpacing: -4} : {}),
                 padding: shot.headline ? '10px 44px' : '8px 22px',
                 borderRadius: shot.headline ? 24 : 10,
-                fontSize: shot.headline ? 118 : vertical ? 54 : 56,
+                fontSize: shot.headline ? (leftColumn ? 100 : l.length > 24 ? 106 : 118) : vertical ? 54 : 56,
                 lineHeight: 1.15,
               }}
             >
@@ -310,21 +319,25 @@ const CornerTag: React.FC<{text: string; vertical: boolean; hideWhen: number[][]
 };
 
 // On-screen disclosure only (R-DISC): never in the narration or captions.
-const DisclosureLayer: React.FC<{text: string; windows: number[][]; vertical: boolean}> = ({
+const DisclosureLayer: React.FC<{text: string; windows: number[][]; vertical: boolean; leftWhen?: number[][]}> = ({
   text,
   windows,
   vertical,
+  leftWhen,
 }) => {
   const frame = useCurrentFrame();
   const visible = windows.some(([a, b]) => frame >= a && frame < b);
   if (!visible || !text) return null;
+  // beside a full-screen avatar on the right, the line wraps in the left column so it never covers the face
+  const left = !vertical && (leftWhen ?? []).some(([a, b]) => frame >= a && frame < b);
   return (
     <div
       style={{
         position: 'absolute',
-        left: vertical ? 65 : 0,
-        right: vertical ? 65 : 0,
-        bottom: vertical ? 700 : 290,
+        left: vertical ? 65 : left ? 70 : 0,
+        right: vertical ? 65 : left ? 1010 : 0,
+        bottom: vertical ? 700 : left ? 260 : 290,
+        lineHeight: left ? 1.7 : undefined,
         textAlign: 'center',
         color: '#fff',
         fontFamily: 'Arial, sans-serif',
@@ -332,13 +345,13 @@ const DisclosureLayer: React.FC<{text: string; windows: number[][]; vertical: bo
         fontWeight: vertical ? 400 : 700,
       }}
     >
-      <span style={{background: vertical ? 'rgba(11,31,58,0.75)' : 'rgba(11,31,58,0.95)', padding: vertical ? '6px 20px' : '12px 32px', borderRadius: 8, textShadow: 'none'}}>{text}</span>
+      <span style={{background: vertical ? 'rgba(11,31,58,0.75)' : 'rgba(11,31,58,0.95)', padding: vertical ? '6px 20px' : '12px 32px', borderRadius: 8, textShadow: 'none', ...(left ? {boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone'} as React.CSSProperties : {})}}>{text}</span>
     </div>
   );
 };
 
 // Call-to-action button: a large gold button, centered above the disclosure line and the caption band.
-const CtaButton: React.FC<{text: string; vertical: boolean}> = ({text, vertical}) => {
+const CtaButton: React.FC<{text: string; vertical: boolean; leftColumn?: boolean}> = ({text, vertical, leftColumn}) => {
   const frame = useCurrentFrame();
   const pop = interpolate(frame, [0, 10], [0.85, 1], {extrapolateRight: 'clamp'});
   const fade = interpolate(frame, [0, 10], [0, 1], {extrapolateRight: 'clamp'});
@@ -346,8 +359,8 @@ const CtaButton: React.FC<{text: string; vertical: boolean}> = ({text, vertical}
     <div
       style={{
         position: 'absolute',
-        left: 0,
-        right: 0,
+        left: leftColumn ? 70 : 0,
+        right: leftColumn ? 1010 : 0,
         top: vertical ? 1000 : 400,
         display: 'flex',
         justifyContent: 'center',
@@ -361,8 +374,9 @@ const CtaButton: React.FC<{text: string; vertical: boolean}> = ({text, vertical}
           color: '#0B1F3A',
           fontFamily: 'Arial, sans-serif',
           fontWeight: 800,
-          fontSize: vertical ? 64 : 76,
-          padding: vertical ? '22px 54px' : '26px 78px',
+          fontSize: vertical ? 64 : leftColumn ? 58 : 76,
+          padding: vertical ? '22px 54px' : leftColumn ? '24px 48px' : '26px 78px',
+          whiteSpace: 'nowrap',
           borderRadius: 22,
           boxShadow: '0 10px 40px rgba(0,0,0,0.45), 0 0 50px rgba(245,184,0,0.45)',
         }}

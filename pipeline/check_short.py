@@ -1,7 +1,7 @@
 """Checks for a standalone Short script (the new visual and CTA rules).
 Usage: python3 pipeline/check_short.py SHORT.md FACTS.md --destination video|page|none [--products "A,B"]
 Runs parse_script.py --short first, then: noun per shot, abstract cap, Scene 1 tags, generated/stock shot length,
-stat numbers found in the fact sheet, older footage never carries prices, generated shots never describe a product
+generated pictures only as a backdrop (large avatar, chart, last scene), stat numbers found in the fact sheet, older footage never carries prices, generated shots never describe a product
 interface or name a product, no generated shot where the line says "inside" or "click", GEN-VIDEO and ASSET-SHOT caps,
 total length 20 to 35 s (Brody, 2026-12-31), spoken words that fit it, the hook opening, a real screen, chart or still inside the first 5 s, one CTA that matches the destination. Prints SHORT_CHECK_OK or SHORT_CHECK_FAILED with one line per failure.
 """
@@ -46,13 +46,14 @@ for raw in text.splitlines():
         k, _, v = line.partition(":")
         if k in ("Value", "Label", "Source", "Bars", "Backdrop"):
             shot["block"].append(line)
-        elif k in ("NOUN", "SCREEN-AGE", "ON-SCREEN TEXT"):
+        elif k in ("NOUN", "SCREEN-AGE", "ON-SCREEN TEXT", "AVATAR"):
             shot["extra"][k] = v.strip()
 
 GEN = ("B-ROLL", "GEN-STILL", "GEN-VIDEO")
 UI_WORDS = re.compile(r"\b(dashboard|interface|menu|button|buttons|screenshot|pricing page|login|logo|UI|screen of|settings|sidebar)\b", re.I)
 all_shots = [(s, sh) for s in scenes for sh in s["shots"]]
 abstract = 0
+count_real = lambda shots: sum(1 for _, sh in shots if sh["tag"] in ("ASSET-SHOT", "ASSET-CLIP"))
 for sc, sh in all_shots:
     sid, tag, noun = sh["id"], sh["tag"], sh["extra"].get("NOUN", "").lower()
     if not noun:
@@ -86,6 +87,23 @@ for sc, sh in all_shots:
         if re.search(r"[\d$]", shown) or re.search(r"\b(price|prices|dollar|dollars|per month|a month|plan)\b", sc["line"], re.I):
             errors.append(f"{sid}: older footage is used for a price or plan")
 
+# Real screens carry the Short, and the large avatar covers a line that has none (Brody, 2026-12-31). A generated picture
+# is only a backdrop: behind the large avatar, behind a chart, or behind the ask in the last scene.
+for sc, sh in all_shots:
+    full = sh["extra"].get("AVATAR", "").lower().startswith("full")
+    is_last = sc is scenes[-1]
+    if sh["tag"] == "GEN-STILL" and not full and not is_last:
+        errors.append(f"{sh['id']}: a generated picture on its own, use a real screen or set AVATAR: full")
+    if sh["tag"] == "GEN-VIDEO" and not is_last:
+        errors.append(f"{sh['id']}: a generated clip belongs only in the last scene")
+    if full and sh["tag"] != "GEN-STILL":
+        errors.append(f"{sh['id']}: AVATAR: full goes on a GEN-STILL shot, its picture is the backdrop")
+    if full and (sc is scenes[0] or is_last):
+        errors.append(f"{sh['id']}: the large avatar is not used in the first or last scene")
+    if full and sh["extra"].get("ON-SCREEN TEXT", "").lower() not in ("", "none"):
+        errors.append(f"{sh['id']}: on-screen words would cover the large avatar")
+if products and not count_real(all_shots):
+    errors.append("no real screen or recording in the Short")
 if abstract > 1:
     errors.append(f"found {abstract} abstract shots, at most 1 abstract shot is allowed")
 count = lambda t: sum(1 for _, sh in all_shots if sh["tag"] == t)

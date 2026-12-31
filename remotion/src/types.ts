@@ -2,7 +2,7 @@
 // the composition needs (narrationSrc, avatarBlocks, compare rows).
 import {ChartProps} from './Charts';
 
-export type ShotKind = 'chart' | 'wan' | 'still' | 'broll' | 'stat' | 'screen' | 'clip' | 'picture';
+export type ShotKind = 'chart' | 'wan' | 'still' | 'broll' | 'stat' | 'screen' | 'clip' | 'picture' | 'plain';
 
 export type CompareRow = {label: string; a: string; b: string};
 
@@ -45,7 +45,7 @@ export type ShotProps = {
 
 export type CaptionWord = {word: string; startMs: number; endMs: number};
 
-export type AvatarBlock = {src: string; startSec: number; endSec: number; offsetSec?: number};
+export type AvatarBlock = {src: string; startSec: number; endSec: number; offsetSec?: number; mode?: 'full' | 'fullRight' | 'corner'}; // mode is 16:9 only, default corner
 
 export type VideoProps = {
   format: '16x9' | '9x16';

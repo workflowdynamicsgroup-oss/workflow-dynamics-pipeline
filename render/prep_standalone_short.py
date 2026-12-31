@@ -1,7 +1,7 @@
 """Build the render package inputs for one standalone Short (no teaser files behind it).
 Usage: python3 render/prep_standalone_short.py WORK_DIR SCRIPT_MD NARRATION_TXT KEYS_JSON OVERLAYS_JSON
 WORK_DIR already holds voice/t1-captions.json (Whisper words) and voice/t1-dry.wav (the voice pass).
-KEYS_JSON: {"keys": {shot id: R2 key}, "durs": {R2 key: seconds}, "avatar": [{"scene": "5", "start": s, "end": s}, ...]} (start and end optional).
+KEYS_JSON: {"keys": {shot id: R2 key}, "durs": {R2 key: seconds}, "avatar": [{"scene": "5", "start": s, "end": s, "mode": "full"}, ...]} (start, end and mode optional; mode full is the large avatar).
 It makes the files render/build_short_pkg.py reads, in the layout that script expects (teaser number 1), then runs it
 and props/build_props.py for the 9:16 props. Steps, each stopping the run on a non-zero exit:
   1. pipeline/parse_script.py --short  -> shots-t1.json
@@ -53,7 +53,7 @@ for i, a in enumerate(K["avatar"], 1):
     t = timing[a["scene"]]
     # an avatar clip was made from an audio slice: its window follows the slice (start, end) when KEYS_JSON gives them,
     # otherwise the scene (a Whisper mis-hearing can move a scene start by a word, and the lips must follow the slice)
-    segs.append({"src": f"avatar/avatar-block{i}.webm", "startSec": a.get("start", t["start"]), "endSec": a.get("end", t["end"]), "offsetSec": 0})
+    segs.append({"src": f"avatar/avatar-block{i}.webm", "startSec": a.get("start", t["start"]), "endSec": a.get("end", t["end"]), "offsetSec": 0, **({"mode": a["mode"]} if a.get("mode") else {})})
 p["avatarBlocks"] = segs
 last = timing[sorted(timing, key=int)[-1]]["start"]
 p["disclosureWindowsSec"] = [[0, 5], [round(last, 3), round(dur, 3)]]
