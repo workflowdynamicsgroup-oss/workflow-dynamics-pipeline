@@ -4,7 +4,7 @@ import {CaptionWord} from './types';
 
 // Word-timed captions: 7 words per group in 16:9, 4 in 9:16.
 // The word being spoken is highlighted in electric blue.
-export const Captions: React.FC<{words: CaptionWord[]; vertical: boolean}> = ({words, vertical}) => {
+export const Captions: React.FC<{words: CaptionWord[]; vertical: boolean; centerWhen?: number[][]}> = ({words, vertical, centerWhen}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = (frame / fps) * 1000;
@@ -36,7 +36,9 @@ export const Captions: React.FC<{words: CaptionWord[]; vertical: boolean}> = ({w
   };
   const style: React.CSSProperties = vertical
     ? {...base, left: 65, right: 65, top: 640, fontSize: 66, textAlign: 'center'}
-    : {...base, left: 464, right: 80, bottom: 70, fontSize: 54};
+    : (centerWhen ?? []).some(([a, b]) => frame >= a && frame < b)
+      ? {...base, left: 160, right: 160, bottom: 70, fontSize: 54, textAlign: 'center'}
+      : {...base, left: 464, right: 80, bottom: 70, fontSize: 54};
 
   return (
     <div style={style}>
