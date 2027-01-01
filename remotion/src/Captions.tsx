@@ -15,8 +15,16 @@ export const Captions: React.FC<{words: CaptionWord[]; vertical: boolean; center
   }
   if (current < 0) return null;
   const perGroup = vertical ? 4 : 7;
-  const groupStart = Math.floor(current / perGroup) * perGroup;
-  const group = words.slice(groupStart, groupStart + perGroup);
+  // a group never runs across the end of a sentence
+  const groups: number[][] = [];
+  words.forEach((w, i) => {
+    const g = groups[groups.length - 1];
+    if (!g || g.length >= perGroup || /[.?!]$/.test(words[i - 1].word)) groups.push([i]);
+    else g.push(i);
+  });
+  const g = groups.find((x) => x.includes(current))!;
+  const groupStart = g[0];
+  const group = words.slice(groupStart, groupStart + g.length);
 
   // A dark plate sits behind the words so they stay readable on white cards and screenshots.
   const base: React.CSSProperties = {

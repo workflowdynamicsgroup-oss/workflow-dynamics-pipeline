@@ -149,7 +149,7 @@ export const VersusCard: React.FC<{stat: StatProps}> = ({stat}) => {
   const grow = Math.min(Math.round(fps * 0.9), Math.max(1, Math.floor(durationInFrames * 0.6)));
   const progress = interpolate(frame, [4, 4 + grow], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const popStart = 4 + grow;
-  const pop = interpolate(frame, [popStart, popStart + 6, popStart + 12], [1, 1.07, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const pop = interpolate(frame, [popStart, popStart + 6, popStart + 12], [1, 1.02, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const n = Math.max(bars.length, 1);
   const compact = n > 2;
   const rowH = compact ? Math.floor(240 / n) : Math.min(104, Math.floor(290 / n));
