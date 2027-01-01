@@ -6,18 +6,19 @@
     "avatar_mode": "generated",
     "disclosure_type": "unsponsored",
     "tone": "no-BS, verification-based",
-    "wpm": 164,
+    "wpm": 213,
+    "wpm_fastest": 218,
     "wpm_measured": true,
     "apify": "keep",
     "helpers": "on",
     "gen_video_cap": 4,
-    "wpm_note": "164 words per minute: the Chatterbox cloned voice measured 153 on the full GoHighLevel vs Systeme.io narration on 2026-11-24, and since 2026-12-21 the pipeline speeds the voice up 7% (VOICE_SPEED 1.07). Set video.wpm in the source file to override, and run retime.py on the real audio for exact timing.",
-    "wpm_chatterbox": 164
+    "wpm_note": "213 script words per minute: the average of 7 long narrations from 2026-12-21 to 2026-12-31 at the pace Brody picked on 2026-12-31 (pipeline chatterbox/pace.py: longer pauses trimmed, then sped up; range 201 to 218). wpm_fastest is the quickest of the 7: use it for a word floor that must hold on the real voice (8:00 is 1,744 words). Shorts average 210. Set video.wpm in the source file to override, and run retime.py on the real audio for exact timing.",
+    "wpm_chatterbox": 213
   },
   "stack": {
     "render": "Remotion 4.0.544 on a RunPod CPU pod (16 vCPU), one render per format, 25 fps, H.264 MP4",
     "research": "Apify",
-    "narration": "Chatterbox TTS, cloned voice, 153 wpm measured 2026-11-24",
+    "narration": "Chatterbox TTS, cloned voice, 213 script words per minute at the pace set 2026-12-31",
     "avatar": "Ditto talking-head avatar (720x540 source, cut out and shown at 20% of frame width) over the base layer, three scripted blocks",
     "stills": "FLUX.1-schnell 1024x1024, up to 4 per video, shown 9-16 s with a slow push",
     "clips": "LTX-2.5 distilled, 1280x704 (16:9) or 704x1280 (Shorts) at 24 fps, 121 frames, conformed to 25 fps",
